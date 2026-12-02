@@ -49,11 +49,109 @@ td {
 
 a:focus-visible,
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible {
   outline: 3px solid #0b5fff;
   outline-offset: 2px;
 }
 
 [role='alert'] {
   color: #8a1f11;
+}
+
+.lot-cards {
+  list-style: none;
+  margin: 1rem 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1rem;
+}
+
+.lot-card {
+  border: 1px solid #ccc;
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+
+.kpi-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin: 1rem 0;
+}
+
+.kpi-strip > div {
+  min-width: 6rem;
+}
+
+.kpi-strip dt {
+  font-size: 0.85rem;
+  color: #444;
+}
+
+.kpi-strip dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.occupancy-bars {
+  list-style: none;
+  padding: 0;
+}
+
+.occupancy-bars li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.4rem;
+}
+
+.window-label {
+  min-width: 11rem;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+.bar-track {
+  width: 10rem;
+  height: 0.75rem;
+  background: #e5e5e5;
+  border-radius: 0.25rem;
+  overflow: hidden;
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  background: #0b5fff;
+}
+
+.flag-chip {
+  display: inline-block;
+  border: 1px solid #999;
+  border-radius: 1rem;
+  padding: 0.1rem 0.6rem;
+  margin: 0.1rem;
+  font-size: 0.85rem;
+}
+
+.reason-cell p {
+  margin: 0 0 0.25rem;
+}
+
+.row-suggested {
+  outline: 2px dashed #777;
+}
+
+.table-controls {
+  display: flex;
+  gap: 1.5rem;
+  margin: 1rem 0;
 }

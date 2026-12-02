@@ -88,6 +88,11 @@ describe('POST /api/terms/:termId/allocation/run (E3)', () => {
     expect(res.body.placements).toHaveLength(2);
     expect(res.body.placements.every((p) => p.status === 'placed')).toBe(true);
     expect(res.body.lots['LOT-A'].car.permits).toBe(2);
+    expect(res.body.lots['LOT-A']).toMatchObject({
+      name: 'Library Lot',
+      block: 'A',
+      approval: { approved: false, approvedAt: null, overrideReason: null },
+    });
     expect(res.body.summary.placed).toBe(2);
 
     const term = await Term.findById(termId);
@@ -177,7 +182,29 @@ describe('GET /api/terms/:termId/lots/:lotId (E3)', () => {
     const res = await request(app).get(`/api/terms/${termId}/lots/LOT-A`).set('Cookie', cookie);
     expect(res.status).toBe(200);
     expect(res.body.occupancy.car.permits).toBe(2);
+    expect(res.body.approval).toEqual({
+      approved: false,
+      approvedAt: null,
+      overrideReason: null,
+    });
+    expect(res.body.accessibility).toMatchObject({ holders: 0, ok: true });
     expect(res.body.placements).toHaveLength(2);
+    expect(res.body.placements).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          appId: 'APP-0001',
+          type: 'staff',
+          shift: 'early',
+          vehicle: 'car',
+        }),
+        expect.objectContaining({
+          appId: 'APP-0002',
+          type: 'student',
+          shift: 'early',
+          vehicle: 'car',
+        }),
+      ]),
+    );
   });
 });
 

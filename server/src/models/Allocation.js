@@ -24,6 +24,8 @@ const allocationSchema = new mongoose.Schema(
     configSnapshot: { type: mongoose.Schema.Types.Mixed, required: true },
     placements: { type: [placementSchema], default: [] },
     occupancy: { type: mongoose.Schema.Types.Mixed, default: {} },
+    /** Keyed by lotId: `{ approved, approvedAt, overrideReason }`. Set by E7; defaulted here. */
+    approvals: { type: mongoose.Schema.Types.Mixed, default: {} },
     summary: { type: mongoose.Schema.Types.Mixed, default: {} },
     runAt: { type: Date, required: true },
     version: { type: Number, required: true, default: 1 },

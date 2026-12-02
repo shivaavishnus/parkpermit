@@ -133,3 +133,27 @@ This is a log, not a design doc: a decision that changes a PRD/ARCHITECTURE rule
 **Open questions:** none.
 
 ---
+
+## 2026-12-02 — Checkpoint 4: E4 · Allocation review
+
+**Status:** done
+
+**Scope:** `server/src/models/Allocation.js`, `server/src/services/allocationService.js`, `server/test/api/allocation.test.js`; `client/src/api/allocation.js`, `client/src/pages/{TermDashboardPage,LotDetailPage}.jsx`, `client/src/components/{KpiStrip,LotCard,OccupancyBars,AccessibilityPanel,ApplicantTable,FlagChip,ReasonCell}.jsx`, `client/src/{routes.jsx,pages/UploadPage.jsx,styles/index.css}`.
+
+**Context:** builds all four E4 stories (dashboard KPIs/lot cards, lot occupancy/applicant table, accessibility confirmation, copy-reason) in one pass since they share one page and the same new API surface.
+
+**Decided:**
+- Added `Allocation.approvals` (keyed by lotId: `approved`/`approvedAt`/`overrideReason`, matching `ARCHITECTURE.md`'s `LOT_APPROVAL` ERD entity), defaulted to all-`false` on every `run`. E7 (approve/unapprove) isn't built yet, so every lot card and lot detail page currently shows "Not approved" — that's accurate, not a placeholder, since no lot has ever been approved before E7 exists.
+- `GET /terms/:termId/allocation`'s `lots` map is now enriched with each lot's `name`, `block` and `approval` (joined from the `Lot` collection) alongside the engine's occupancy — the dashboard needs a display name and approval state per card, and this was the one call it already makes. Existing tests asserting `lots['LOT-A'].car.permits` kept passing since the enrichment only adds sibling fields, never restructures `car`/`bike`.
+- `GET /terms/:termId/lots/:lotId`'s `placements` are now enriched with each applicant's `type`, `shift` and `vehicle` (joined from the `Applicant` collection) — the `Placement` shape in `ARCHITECTURE.md` doesn't carry those (they're applicant fields), but E4-S2's table needs them, and there's no separate "list applicants" endpoint to join them client-side.
+- E4-S3's accessibility "green tick" is **term-wide** (`summary.accessibility.ok`, already computed by the engine), not per lot, per the story's literal wording ("every holder **in the term**") — `getLotDetail` now also returns `accessibility: allocation.summary.accessibility` so the per-lot panel can show its own accessible-bay counts next to that shared, term-wide confirmation state. The dashboard's per-card accessibility badge (E4-S1) uses the same flag for the same reason — there's no engine-computed per-lot accessibility confirmation to show instead.
+- `OccupancyBars`'s per-pool ✓/⚠/✕ status word reuses the engine's own `pool.risk`/`pool.over` booleans (computed from the *worst* window) rather than recomputing 90%/100% thresholds per window client-side — the engine doesn't compute a per-window risk flag at all, only a pool-wide one from the peak window, so each window bar shows its real `load/cap` numbers and percentage but the status word is per pool, not per window.
+- The dashboard is reached from `UploadPage`'s post-run "View dashboard" link (`/terms/:termId`), not from the term-creation `DashboardPage` at `/` — there's still no "list terms" endpoint, so `/terms/:termId` only becomes relevant once a term exists. Visiting it before any allocation has run shows an empty state linking to Upload rather than a loading spinner or an error.
+- `ApplicantTable`'s search/filter (E4-S2-T3) is client-side over the already-fetched per-lot placements array — the data set is small (one lot's worth of applicants) and already in memory, so a server round-trip would be pure overhead.
+- `ReasonCell`'s copy feedback is always-rendered (`<span role="status">`, empty when idle), not conditionally mounted, since an `aria-live` region that appears and disappears on every click isn't reliably announced — only its text content changes.
+
+**Verified:** `npm test -w server` and `npm test -w client` (196 + 18 tests, 4 new server assertions on the enriched DTOs, 6 new client test files), `npm run uat`, `npm run lint`, `npm run build -w client`, and a manual end-to-end smoke test (standalone `mongodb-memory-server` + real server + `curl`) with a scenario crafted to exercise the interesting states in one pass: one lot at 100% peak (`risk: true`), one unplaced applicant with an open decision, and one accessibility holder confirmed in an accessible bay — confirmed the dashboard and lot-detail API responses match what the components expect field-for-field. **Not verified in an actual browser** (same limitation as checkpoint 3b): confirmed the Vite dev server serves the new routes' SPA shell via `curl`, but interactive click-through relied on the Testing Library suite.
+
+**Open questions:** none.
+
+---

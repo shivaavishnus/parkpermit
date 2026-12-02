@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { ApiRequestError } from '../api/client.js';
 import { useRunAllocation, useUploadTerm } from '../api/terms.js';
 import { ValidationReport } from '../components/ValidationReport.jsx';
@@ -118,6 +118,7 @@ export function UploadPage() {
             &middot; {runResult.summary.unplaced} unplaced &middot;{' '}
             {runResult.summary.openDecisions} open decisions.
           </p>
+          <Link to={`/terms/${termId}`}>View dashboard</Link>
         </section>
       )}
     </main>
