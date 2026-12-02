@@ -5,6 +5,7 @@ import { requireAuth } from '../middleware/requireAuth.js';
 import { validate } from '../middleware/validate.js';
 import { Term } from '../models/Term.js';
 import { ingestTermUpload } from '../services/ingestService.js';
+import { allocationRouter } from './allocation.js';
 import { notFound, validationError } from '../errors.js';
 
 export const termsRouter = Router();
@@ -68,3 +69,5 @@ termsRouter.post(
     }
   },
 );
+
+termsRouter.use('/:termId', allocationRouter);

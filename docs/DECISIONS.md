@@ -83,3 +83,28 @@ This is a log, not a design doc: a decision that changes a PRD/ARCHITECTURE rule
 **Open questions:** none.
 
 ---
+
+## 2026-12-02 — Checkpoint 3a: E3 · Allocation engine (HTTP layer)
+
+**Status:** done (server-side only; the dashboard/lot-detail UI that reads this API is E4, not scoped here)
+
+**Scope:** `server/src/models/Allocation.js`, `server/src/services/allocationService.js`, `server/src/routes/allocation.js`, `server/src/routes/terms.js`, `server/src/services/ingestService.js`, `server/test/api/allocation.test.js`.
+
+**Context:** the engine itself (`server/src/engine/**`) was already code-complete and tested as of checkpoint 0. This checkpoint wires it up to HTTP per `ARCHITECTURE.md` §6: `POST /terms/:termId/allocation/run`, `GET /terms/:termId/allocation`, and `GET /terms/:termId/lots/:lotId`. It also resolves the `Allocation.deleteMany` TODO left in `ingestService.js` by checkpoint 2.
+
+**Decided:**
+- `routes/allocation.js` is a separate router (`Router({ mergeParams: true })`) mounted under `termsRouter` at `/:termId`, matching `PROJECT_STRUCTURE.md`'s planned file layout rather than growing `terms.js` further. It relies on `termsRouter`'s own `requireAuth` rather than re-applying it.
+- Each `run` **replaces** the term's existing `Allocation` outright (`deleteOne` + `create`, not update-in-place): `ARCHITECTURE.md` §3 says "`run` creates an `Allocation` with status `proposed`," and there are no moves yet (E6) for a rerun to disturb, so a fresh proposal is simplest. `version` therefore always starts at 1 — it exists now for `ARCHITECTURE.md`'s ERD shape and for E6's optimistic concurrency later, but isn't incremented by anything yet.
+- `run` is blocked with `409 RULE_BLOCKED` on a `draft` term (nothing uploaded) and on a `finalized` term (read-only); otherwise (`uploaded` or `allocated`) it runs and sets `Term.status = 'allocated'`.
+- `GET .../allocation` 404s until a run has happened (no silent empty-result response), and supports `?lot=`, `?status=`, `?flag=` query filters on `placements`, validated with the existing `validate` middleware against `req.query`.
+- `GET .../lots/:lotId` returns lot detail with `occupancy: null` and `placements: []` when no allocation has run yet, rather than 404ing — the lot itself always exists once uploaded, independent of whether it's been allocated.
+- Lot/Applicant Mongoose documents (`.lean()`) map directly onto the engine's `Lot`/`Applicant` input shape field-for-field, confirmed by an end-to-end smoke test (real `mongod` via a standalone `mongodb-memory-server`, real HTTP server, driven with `curl`): login, create term, upload, run, get allocation, get lot detail, 404 on an unknown lot — all matched expectations.
+- Reused the `ruleBlocked` error helper already added to `errors.js` for this purpose (uncommitted leftover from before this checkpoint started) instead of constructing `ApiError` inline, and used it in `allocationService.js`'s two 409 cases.
+
+**Shipped:** `server/src/models/Allocation.js`, `server/src/services/allocationService.js` (`runAllocation`, `getAllocation`, `getLotDetail`), `server/src/routes/allocation.js`, `Allocation.deleteMany` now wired into `ingestService.js`'s confirmed re-upload path.
+
+**Verified:** `npm test -w server` (196 tests, 14 new — run with `--pool=forks --poolOptions.forks.singleFork`; the default pool crashed on worker teardown in this sandbox, unrelated to these changes), `npm run uat`, `npm run lint`, and the manual end-to-end smoke test above.
+
+**Open questions:** none.
+
+---

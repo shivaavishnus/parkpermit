@@ -21,5 +21,8 @@ export const validationError = (message, details) =>
 
 export const notFound = (message = 'Not found.') => new ApiError(404, 'NOT_FOUND', message);
 
+export const ruleBlocked = (message, details) =>
+  new ApiError(409, 'RULE_BLOCKED', message, details);
+
 export const rateLimited = (message = 'Too many attempts. Try again later.') =>
   new ApiError(429, 'RATE_LIMITED', message);

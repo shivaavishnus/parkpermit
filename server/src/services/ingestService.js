@@ -1,6 +1,7 @@
 import { ingest } from '../ingest/index.js';
 import { Lot } from '../models/Lot.js';
 import { Applicant } from '../models/Applicant.js';
+import { Allocation } from '../models/Allocation.js';
 import { ApiError } from '../errors.js';
 
 /**
@@ -31,8 +32,7 @@ export async function ingestTermUpload({ term, applicationsCsv, lotsCsv, confirm
 
   await Lot.deleteMany({ termId: term._id });
   await Applicant.deleteMany({ termId: term._id });
-  // Once the Allocation model exists (implementation plan checkpoint 3a), also
-  // Allocation.deleteMany({ termId: term._id }) here to clear the proposal.
+  await Allocation.deleteMany({ termId: term._id });
 
   await Lot.insertMany(result.lots.map((l) => ({ termId: term._id, ...l })));
   await Applicant.insertMany(result.applicants.map((a) => ({ termId: term._id, ...a })));
