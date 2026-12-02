@@ -4,7 +4,7 @@ import { Term } from '../models/Term.js';
 import { notFound } from '../errors.js';
 import { validate } from '../middleware/validate.js';
 import {
-  RESOLVE_ACTIONS,
+  DECISION_ACTIONS,
   listDecisions,
   resolveOpenDecision,
 } from '../services/decisionService.js';
@@ -37,11 +37,8 @@ decisionsRouter.get('/decisions', validate(listQuerySchema, 'query'), async (req
 });
 
 const resolveBodySchema = z.object({
-  action: z.enum(RESOLVE_ACTIONS),
+  action: z.enum(DECISION_ACTIONS),
   note: z.string().trim().min(1, 'A note is required for every decision.'),
-  targetLotId: z.string().optional(),
-  bayType: z.enum(['accessible', 'general']).optional(),
-  overrideReason: z.string().optional(),
 });
 
 decisionsRouter.post(

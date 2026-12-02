@@ -8,6 +8,8 @@ const auditEventSchema = new mongoose.Schema({
   after: { type: mongoose.Schema.Types.Mixed, default: null },
   note: { type: String, default: '' },
   at: { type: Date, required: true, default: Date.now },
+  /** True once an `undo` event has restored a `move` event's `before` state (E6-S3). */
+  undone: { type: Boolean, default: false },
 });
 auditEventSchema.index({ termId: 1, at: 1 });
 

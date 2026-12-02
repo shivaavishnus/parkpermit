@@ -24,5 +24,10 @@ export const notFound = (message = 'Not found.') => new ApiError(404, 'NOT_FOUND
 export const ruleBlocked = (message, details) =>
   new ApiError(409, 'RULE_BLOCKED', message, details);
 
+export const conflictVersion = (
+  message = 'This proposal has changed since you loaded it. Reload and try again.',
+  details,
+) => new ApiError(409, 'CONFLICT_VERSION', message, details);
+
 export const rateLimited = (message = 'Too many attempts. Try again later.') =>
   new ApiError(429, 'RATE_LIMITED', message);

@@ -183,42 +183,13 @@ describe('POST /api/terms/:termId/decisions/:appId/resolve (E5-S2)', () => {
     expect(applicant.active).toBe(true);
   });
 
-  it('blocks moving an excluded applicant without reinstating first', async () => {
+  it('rejects a move through the resolve endpoint (E6 moves use POST /moves instead)', async () => {
     const termId = await createAllocatedTerm();
     const res = await request(app)
       .post(`/api/terms/${termId}/decisions/APP-0005/resolve`)
       .set('Cookie', cookie)
-      .send({ action: 'move', targetLotId: 'LOT-B', note: 'try move' });
-    expect(res.status).toBe(409);
-    expect(res.body.error.code).toBe('RULE_BLOCKED');
-  });
-
-  it('requires an override reason when a move exceeds general capacity, then succeeds with one', async () => {
-    const termId = await createAllocatedTerm();
-
-    const blocked = await request(app)
-      .post(`/api/terms/${termId}/decisions/APP-0004/resolve`)
-      .set('Cookie', cookie)
-      .send({ action: 'move', targetLotId: 'LOT-B', note: 'closer to home' });
-    expect(blocked.status).toBe(409);
-    expect(blocked.body.error.message).toMatch(/override reason/i);
-
-    const moved = await request(app)
-      .post(`/api/terms/${termId}/decisions/APP-0004/resolve`)
-      .set('Cookie', cookie)
-      .send({
-        action: 'move',
-        targetLotId: 'LOT-B',
-        note: 'closer to home',
-        overrideReason: 'admin override, lot can take the overflow',
-      });
-    expect(moved.status).toBe(200);
-    expect(moved.body.items.map((p) => p.appId)).not.toContain('APP-0004');
-
-    // The blocked attempt above wrote nothing; only the successful move is audited.
-    const events = await AuditEvent.find({ termId, appId: 'APP-0004' }).lean();
-    expect(events).toHaveLength(1);
-    expect(events[0].action).toBe('move');
-    expect(events[0].after.lotId).toBe('LOT-B');
+      .send({ action: 'move', note: 'try move' });
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION');
   });
 });

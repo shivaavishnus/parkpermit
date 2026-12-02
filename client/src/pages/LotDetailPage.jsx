@@ -46,7 +46,7 @@ export function LotDetailPage() {
       )}
 
       <h2>Applicants</h2>
-      <ApplicantTable placements={placements} />
+      <ApplicantTable termId={termId} placements={placements} />
     </main>
   );
 }

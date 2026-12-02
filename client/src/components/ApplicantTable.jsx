@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { FlagChip } from './FlagChip.jsx';
+import { MoveDialog } from './MoveDialog.jsx';
 import { ReasonCell } from './ReasonCell.jsx';
 
 const STATUS_LABELS = {
@@ -10,10 +11,17 @@ const STATUS_LABELS = {
   waitlisted: 'Waitlisted',
 };
 
-/** E4-S2-T2/T3: id, type, shift, choice rank, status, flags, reason — searchable and filterable. */
-export function ApplicantTable({ placements }) {
+/** E4-S2-T2/T3, E6: id, type, shift, choice rank, status, flags, reason, move — searchable and filterable. */
+export function ApplicantTable({ termId, placements }) {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [moveTarget, setMoveTarget] = useState(null);
+  const moveTriggerRef = useRef(null);
+
+  function openMove(event, placement) {
+    moveTriggerRef.current = event.currentTarget;
+    setMoveTarget(placement);
+  }
 
   const statuses = useMemo(
     () => Array.from(new Set(placements.map((p) => p.status))).sort(),
@@ -65,6 +73,7 @@ export function ApplicantTable({ placements }) {
             <th scope="col">Status</th>
             <th scope="col">Flags</th>
             <th scope="col">Reason</th>
+            <th scope="col">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -89,15 +98,31 @@ export function ApplicantTable({ placements }) {
               <td>
                 <ReasonCell reason={placement.reason} label={placement.appId} />
               </td>
+              <td>
+                {termId && placement.status !== 'excluded' && (
+                  <button type="button" onClick={(event) => openMove(event, placement)}>
+                    Move {placement.appId}
+                  </button>
+                )}
+              </td>
             </tr>
           ))}
           {filtered.length === 0 && (
             <tr>
-              <td colSpan={7}>No applicants match your search and filters.</td>
+              <td colSpan={8}>No applicants match your search and filters.</td>
             </tr>
           )}
         </tbody>
       </table>
+
+      {moveTarget && (
+        <MoveDialog
+          termId={termId}
+          placement={moveTarget}
+          triggerRef={moveTriggerRef}
+          onClose={() => setMoveTarget(null)}
+        />
+      )}
     </div>
   );
 }

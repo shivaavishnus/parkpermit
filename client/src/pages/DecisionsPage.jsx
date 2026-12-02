@@ -104,7 +104,7 @@ export function DecisionsPage() {
               <FlagChip key={f} flag={f} />
             ))}
             <ReasonCell reason={item.reason} label={item.appId} />
-            <DecisionActions termId={termId} item={item} lots={lots} />
+            <DecisionActions termId={termId} item={item} />
           </li>
         ))}
         {items.length === 0 && <p>No decisions match your filters.</p>}

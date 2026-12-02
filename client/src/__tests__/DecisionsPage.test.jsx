@@ -179,16 +179,38 @@ describe('DecisionsPage resolve actions (E5-S2)', () => {
     await screen.findByText('3 applicants need a decision.');
 
     const row = screen.getByRole('heading', { name: /APP-0004/ }).closest('li');
-    const submit = within(row).getByRole('button', { name: 'Move' });
+    const submit = within(row).getByRole('button', { name: 'Keep unplaced (waitlist)' });
     expect(submit).toBeDisabled();
 
-    await userEvent.type(within(row).getByLabelText('Note'), 'try a move');
-    expect(submit).toBeDisabled(); // move also needs a target lot
-
-    await userEvent.selectOptions(within(row).getByLabelText('Target lot'), 'LOT-B');
+    await userEvent.type(within(row).getByLabelText('Note'), 'hold for next term');
     expect(submit).toBeEnabled();
     await userEvent.click(submit);
 
     expect(await within(row).findByRole('alert')).toHaveTextContent('Applicant is not excluded.');
+  });
+
+  it('opens the shared Move dialog instead of an inline action (E6)', async () => {
+    stubFetch([
+      { path: '/decisions', responses: [{ status: 200, body: decisionsBody }] },
+      {
+        path: '/allocation',
+        responses: [
+          {
+            status: 200,
+            body: {
+              version: 3,
+              lots: { 'LOT-A': { lotId: 'LOT-A', name: 'Library Lot', distances: { A: 80 } } },
+            },
+          },
+        ],
+      },
+    ]);
+    renderDecisions();
+    await screen.findByText('3 applicants need a decision.');
+
+    const row = screen.getByRole('heading', { name: /APP-0004/ }).closest('li');
+    await userEvent.click(within(row).getByRole('button', { name: 'Move APP-0004' }));
+
+    expect(await screen.findByRole('heading', { name: 'Move APP-0004' })).toBeInTheDocument();
   });
 });

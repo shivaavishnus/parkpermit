@@ -120,4 +120,25 @@ describe('LotDetailPage (E4-S2, E4-S3, E4-S4)', () => {
     );
     expect(await screen.findByText('Copied.')).toBeInTheDocument();
   });
+
+  it('opens the Move dialog for a placed applicant (E6)', async () => {
+    stubFetch([
+      { path: '/lots/LOT-A', responses: [{ status: 200, body: lotDetailBody }] },
+      {
+        path: '/allocation',
+        responses: [
+          {
+            status: 200,
+            body: { version: 1, lots: { 'LOT-A': { lotId: 'LOT-A', name: 'Library Lot' } } },
+          },
+        ],
+      },
+    ]);
+    renderLotDetail();
+
+    await screen.findByRole('heading', { name: 'Library Lot' });
+    await userEvent.click(screen.getByRole('button', { name: 'Move APP-0001' }));
+
+    expect(await screen.findByRole('heading', { name: 'Move APP-0001' })).toBeInTheDocument();
+  });
 });

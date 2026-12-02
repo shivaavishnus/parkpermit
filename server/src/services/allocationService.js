@@ -40,6 +40,7 @@ async function buildLotsDto(term, allocation) {
         lotId: lot.lotId,
         name: lot.name,
         block: lot.block,
+        distances: lot.distances,
         ...allocation.occupancy[lot.lotId],
         approval: allocation.approvals?.[lot.lotId] ?? defaultApproval(),
       },
@@ -138,6 +139,9 @@ export async function getLotDetail(term, lotId) {
         type: applicant?.type ?? null,
         shift: applicant?.shift ?? null,
         vehicle: applicant?.vehicle ?? null,
+        homeBlock: applicant?.homeBlock ?? null,
+        prefs: applicant?.prefs ?? [],
+        accessibility: applicant?.accessibility ?? false,
       };
     });
 

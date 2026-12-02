@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { isNoAllocationError, useAllocation } from '../api/allocation.js';
+import { useUndoMove } from '../api/moves.js';
 import { KpiStrip } from '../components/KpiStrip.jsx';
 import { LotCard } from '../components/LotCard.jsx';
 
@@ -7,6 +8,7 @@ import { LotCard } from '../components/LotCard.jsx';
 export function TermDashboardPage() {
   const { termId } = useParams();
   const { data, isLoading, isError, error } = useAllocation(termId);
+  const undo = useUndoMove(termId);
 
   if (isLoading) {
     return (
@@ -40,6 +42,12 @@ export function TermDashboardPage() {
     <main>
       <h1>Term dashboard</h1>
       <p>Proposed allocation &middot; last run {new Date(data.runAt).toLocaleString()}.</p>
+      <p>
+        <button type="button" onClick={() => undo.mutate()} disabled={undo.isPending}>
+          {undo.isPending ? 'Undoing…' : 'Undo last move'}
+        </button>
+        {undo.isError && <span role="alert"> {undo.error.message}</span>}
+      </p>
       <KpiStrip summary={data.summary} termId={termId} />
       <ul className="lot-cards">
         {lots.map((lot) => (
