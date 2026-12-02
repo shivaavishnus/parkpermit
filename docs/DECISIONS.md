@@ -108,3 +108,28 @@ This is a log, not a design doc: a decision that changes a PRD/ARCHITECTURE rule
 **Open questions:** none.
 
 ---
+
+## 2026-12-02 — Checkpoint 3b: client app shell, sign-in and upload screens
+
+**Status:** done (covers E1-S1-T3, E1-S2-T3, E2-S1-T3, E2-S2-T3 only — the proposal dashboard, lot detail, decisions, moves, approvals and finalize/export screens are E4-E7, not scoped here)
+
+**Scope:** `client/{index.html,vite.config.js,.env.example}`, `client/src/**` (new: `main.jsx`, `App.jsx`, `routes.jsx`, `api/{client,auth,terms}.js`, `components/{RequireAuth,ValidationReport}.jsx`, `pages/{LoginPage,DashboardPage,UploadPage}.jsx`, `styles/index.css`, `__tests__/**`).
+
+**Context:** `client/` had only `package.json` before this checkpoint. This scaffolds the app per `docs/PROJECT_STRUCTURE.md` and builds exactly the four tasks checkpoints 1 and 2 deferred, per `docs/APP_FLOW.md` steps 1-2 and the `ui-ux` skill's design principles (proposal-not-verdict framing isn't relevant yet since E4 isn't built, but the copy rules, one-`<h1>`-per-page, `role="alert"` for errors, and "never colour alone" all apply here).
+
+**Decided:**
+- `DashboardPage` is intentionally minimal: a "create term" form that hands off to `UploadPage`, not the KPI/lot-card dashboard from `APP_FLOW.md` step 3 (that's E4, and there's no `GET /terms` list endpoint yet to browse past terms against). It only exists so E1-S1-T3's "valid credentials open the dashboard" has somewhere to land.
+- API calls use an absolute `VITE_API_URL` (default `http://localhost:4000/api`), not a same-origin relative path, matching `ARCHITECTURE.md` §8: client and server are deployed to separate hosts (static host vs. Node host), so they can't share an origin in production the way a dev-time proxy would assume.
+- `RequireAuth` is a layout route (`<Route element={<RequireAuth />}>` wrapping nested routes) that calls `GET /auth/me` with `retry: false` and redirects to `/login` on any error or null data — this covers both "no session" (direct navigation) and "session just expired/logged out" (the cached query data flips to null) with one component.
+- `useLogout`'s `onSettled` (not `onSuccess`) clears the cached session: checkpoint 1 decided the server gives a logged-out session the same 401 on `/auth/logout` as a missing one, and the client is supposed to treat that as "already logged out" rather than surfacing an error.
+- The upload-replacement confirmation (E2-S1-T3) is a plain inline section, not a `<dialog>` with a focus trap — it's two buttons with no destructive-before-you-can-escape state, unlike the Move dialog the `ui-ux` skill describes for E6. Cancelling calls `upload.reset()` and sends no further request, so the existing term data and proposal are provably untouched (asserted in the test via the fetch mock's call count).
+- Dropped the native `required` attribute from the two file `<input>`s in `UploadPage`: jsdom does not mark a `required` file input as valid after `userEvent.upload` sets its `.files` (confirmed by a throwaway repro test), which silently blocked form submission in tests. The rule itself ("both files required") is still enforced by the `Upload` button's `disabled` state and by the server's existing 400 `VALIDATION` response, so nothing is weakened.
+- Client tests mock `fetch` directly (`__tests__/mockFetch.js`) rather than mocking the `api/*` modules or adding MSW (not a dependency) — a route table keyed by method + path substring, each with its own response cursor so a single endpoint can simulate "blocked once, then succeeds" for the confirmation flow.
+- `client/src/__tests__/setup.js` explicitly imports `afterEach`/`cleanup` from vitest/Testing Library, since `vite.config.js` doesn't set `test.globals: true` — without that, Testing Library can't auto-detect a global `afterEach` and DOM trees accumulated across tests in the same file (caused duplicate-element test failures until fixed).
+- Added `future={{ v7_startTransition, v7_relativeSplatPath }}` to both routers (app and test helper) to opt into React Router v7 behaviour now and silence the warnings, rather than defer it.
+
+**Verified:** `npm test -w client` (12 new tests across `LoginPage`, `RequireAuth`, `ValidationReport`, `UploadPage`), `npm run build -w client` (Vite production build succeeds), `npm run lint`, and a manual smoke check serving the real `vite` dev server against the real HTTP server (from checkpoint 3a's smoke setup) — confirmed the login page, dashboard and upload page all load and the client reaches the server (health check, CORS). **Not verified in an actual browser**: no browser-automation tool is available in this environment, so interactive click-through relied on the Testing Library suite (which queries by role/accessible name against the real component tree) rather than a literal browser session. Worth a manual pass in a real browser when one is available.
+
+**Open questions:** none.
+
+---
