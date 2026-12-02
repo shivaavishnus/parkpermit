@@ -93,7 +93,7 @@ erDiagram
   USER { ObjectId _id; string email; string passwordHash; string role; date lastLoginAt }
   TERM { ObjectId _id; string name; date startsOn; date endsOn; string status; object uploadSummary }
   LOT { ObjectId _id; ObjectId termId; string lotId; string block; object car; object bike; object distances; int pastPeakCount }
-  APPLICANT { ObjectId _id; ObjectId termId; string appId; string name; string type; string homeBlock; string vehicle; string shiftRaw; string[] windows; string[] prefs; bool accessibility; bool active; string[] dataFlags }
+  APPLICANT { ObjectId _id; ObjectId termId; string appId; string name; string type; string homeBlock; string vehicle; string shift; string shiftRaw; string[] windows; string[] prefs; bool accessibility; bool active; string[] dataFlags }
   ALLOCATION { ObjectId _id; ObjectId termId; string status; object configSnapshot; date runAt; int version }
   PLACEMENT { string appId; string lotId; string bayType; string status; int choiceRank; string[] flags; string reason; string decisionNote }
   LOT_APPROVAL { string lotId; bool approved; date approvedAt; string overrideReason }
@@ -188,7 +188,7 @@ Reasons mention only the applicant's own lot, choice rank, priority group and sh
 | GET | `/terms/:termId/export.csv` | Allocation export |
 | GET | `/terms/:termId/audit` | Audit events |
 
-Errors use `{ error: { code, message, details? } }`. Codes are `VALIDATION`, `UNAUTHORIZED`, `CONFLICT_VERSION`, `RULE_BLOCKED`, `NOT_FOUND`.
+Errors use `{ error: { code, message, details? } }`. Codes are `VALIDATION`, `UNAUTHORIZED`, `CONFLICT_VERSION`, `RULE_BLOCKED`, `NOT_FOUND`, `RATE_LIMITED` (login throttling), and `INTERNAL` (unexpected-error fallback).
 
 ## 7. Security and privacy
 - Single admin seeded from env (`ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`). bcrypt. JWT in an httpOnly, SameSite=strict cookie, 8 h expiry.

@@ -19,7 +19,12 @@ export function ingest({ applicationsCsv, lotsCsv }) {
   if (!lotsResult.lots.length && !lotsResult.errors.length)
     errors.push({ file: 'lots', row: 1, field: '', message: 'lots.csv has no rows.' });
   if (!appsResult.applicants.length && !appsResult.errors.length)
-    errors.push({ file: 'applications', row: 1, field: '', message: 'applications.csv has no rows.' });
+    errors.push({
+      file: 'applications',
+      row: 1,
+      field: '',
+      message: 'applications.csv has no rows.',
+    });
   return {
     lots: lotsResult.lots,
     applicants: appsResult.applicants,
@@ -29,7 +34,10 @@ export function ingest({ applicationsCsv, lotsCsv }) {
       lots: lotsResult.lots.length,
       applicants: appsResult.applicants.length,
       rowsRead: appsParsed.rows.length,
-      issues: { ...appsResult.issues, pastOccupancyContextOnly: lotsParsed.headers.includes('past_peak_count') },
+      issues: {
+        ...appsResult.issues,
+        pastOccupancyContextOnly: lotsParsed.headers.includes('past_peak_count'),
+      },
     },
   };
 }

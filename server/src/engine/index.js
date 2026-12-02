@@ -128,7 +128,10 @@ export function allocate({ lots, applicants, config }) {
 
   // 5. Decision flag
   for (const p of out.values()) {
-    if ((p.status === 'suggested' || p.status === 'unplaced') && !p.flags.includes('NEEDS_DECISION'))
+    if (
+      (p.status === 'suggested' || p.status === 'unplaced') &&
+      !p.flags.includes('NEEDS_DECISION')
+    )
       p.flags.push('NEEDS_DECISION');
   }
 
@@ -141,7 +144,13 @@ export function allocate({ lots, applicants, config }) {
     const a = applicantsById.get(p.appId);
     for (const u of p.unmet)
       u.reason = unmetReason(
-        { lotName: lotNameOf(u.lotId), rank: u.rank, cause: u.cause, shift: a.shift, vehicle: a.vehicle },
+        {
+          lotName: lotNameOf(u.lotId),
+          rank: u.rank,
+          cause: u.cause,
+          shift: a.shift,
+          vehicle: a.vehicle,
+        },
         config,
       );
     p.reason = placementReason({

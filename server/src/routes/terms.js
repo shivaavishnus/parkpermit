@@ -1,0 +1,70 @@
+import { Router } from 'express';
+import multer from 'multer';
+import { z } from 'zod';
+import { requireAuth } from '../middleware/requireAuth.js';
+import { validate } from '../middleware/validate.js';
+import { Term } from '../models/Term.js';
+import { ingestTermUpload } from '../services/ingestService.js';
+import { notFound, validationError } from '../errors.js';
+
+export const termsRouter = Router();
+termsRouter.use(requireAuth);
+
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 2 * 1024 * 1024 } });
+const createTermSchema = z.object({ name: z.string().min(1) });
+
+const toTermDto = (term) => ({
+  id: term._id,
+  name: term.name,
+  status: term.status,
+  uploadSummary: term.uploadSummary,
+});
+
+termsRouter.post('/', validate(createTermSchema), async (req, res, next) => {
+  try {
+    const term = await Term.create({ name: req.body.name });
+    res.status(201).json(toTermDto(term));
+  } catch (err) {
+    next(err);
+  }
+});
+
+termsRouter.get('/:termId', async (req, res, next) => {
+  try {
+    const term = await Term.findById(req.params.termId);
+    if (!term) return next(notFound('Term not found.'));
+    res.json(toTermDto(term));
+  } catch (err) {
+    next(err);
+  }
+});
+
+termsRouter.post(
+  '/:termId/upload',
+  upload.fields([
+    { name: 'applications', maxCount: 1 },
+    { name: 'lots', maxCount: 1 },
+  ]),
+  async (req, res, next) => {
+    try {
+      const term = await Term.findById(req.params.termId);
+      if (!term) return next(notFound('Term not found.'));
+
+      const appsFile = req.files?.applications?.[0];
+      const lotsFile = req.files?.lots?.[0];
+      if (!appsFile || !lotsFile) {
+        return next(validationError('Both applications.csv and lots.csv are required.'));
+      }
+
+      const report = await ingestTermUpload({
+        term,
+        applicationsCsv: appsFile.buffer.toString('utf8'),
+        lotsCsv: lotsFile.buffer.toString('utf8'),
+        confirm: req.query.confirm === 'true',
+      });
+      res.json(report);
+    } catch (err) {
+      next(err);
+    }
+  },
+);

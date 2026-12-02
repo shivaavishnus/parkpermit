@@ -16,7 +16,9 @@ export function summarise({ placements, applicantsById, occupancy }) {
   ).length;
 
   const openDecisions = placements.filter(
-    (p) => (p.flags.includes('NEEDS_DECISION') || p.flags.includes('NO_LONGER_ON_CAMPUS')) && !p.resolved,
+    (p) =>
+      (p.flags.includes('NEEDS_DECISION') || p.flags.includes('NO_LONGER_ON_CAMPUS')) &&
+      !p.resolved,
   ).length;
 
   const pools = Object.values(occupancy).flatMap((o) => Object.values(o));

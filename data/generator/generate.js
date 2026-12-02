@@ -40,7 +40,10 @@ export function toCsv(rows) {
     const s = String(v ?? '');
     return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  return [headers.join(','), ...rows.map((r) => headers.map((h) => esc(r[h])).join(','))].join('\n') + '\n';
+  return (
+    [headers.join(','), ...rows.map((r) => headers.map((h) => esc(r[h])).join(','))].join('\n') +
+    '\n'
+  );
 }
 
 /** Random-but-seeded term. Block A is popular, so Library Lot is oversubscribed. */
@@ -48,20 +51,39 @@ export function buildSample({ seed = 42, size = 180 } = {}) {
   const rand = rng(seed);
   const rows = [];
   for (let i = 1; i <= size; i++) {
-    const home = weighted(rand, [['A', 30], ['B', 25], ['C', 20], ['D', 15], ['E', 10]]);
+    const home = weighted(rand, [
+      ['A', 30],
+      ['B', 25],
+      ['C', 20],
+      ['D', 15],
+      ['E', 10],
+    ]);
     const first = rand() < 0.45 ? 'A' : home;
     const others = BLOCKS.filter((b) => b !== first).sort(
-      (x, y) => Math.abs(x.charCodeAt(0) - home.charCodeAt(0)) - Math.abs(y.charCodeAt(0) - home.charCodeAt(0)),
+      (x, y) =>
+        Math.abs(x.charCodeAt(0) - home.charCodeAt(0)) -
+        Math.abs(y.charCodeAt(0) - home.charCodeAt(0)),
     );
     let prefs = [first, others[0], others[1]];
     if (rand() < 0.03) prefs = [first, first, first];
     rows.push({
       id: `APP-${String(i).padStart(4, '0')}`,
       name: nameFor(i),
-      type: weighted(rand, [['staff', 20], ['faculty', 25], ['contractor', 10], ['student', 45]]),
+      type: weighted(rand, [
+        ['staff', 20],
+        ['faculty', 25],
+        ['contractor', 10],
+        ['student', 45],
+      ]),
       home_block: home,
       vehicle: rand() < 0.75 ? 'car' : 'bike',
-      shift: weighted(rand, [['early', 40], ['afternoon', 25], ['night', 15], ['varies', 10], ['Varies ', 2]]),
+      shift: weighted(rand, [
+        ['early', 40],
+        ['afternoon', 25],
+        ['night', 15],
+        ['varies', 10],
+        ['Varies ', 2],
+      ]),
       pref_1: `LOT-${prefs[0]}`,
       pref_2: `LOT-${prefs[1]}`,
       pref_3: `LOT-${prefs[2]}`,
@@ -85,11 +107,17 @@ function writeSet(dir, files) {
 
 function updateManifest(paths) {
   const manifestPath = join(DATA_DIR, 'MANIFEST.json');
-  const manifest = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : { files: {} };
+  const manifest = existsSync(manifestPath)
+    ? JSON.parse(readFileSync(manifestPath, 'utf8'))
+    : { files: {} };
   for (const p of paths) {
-    manifest.files[relative(DATA_DIR, p)] = createHash('sha256').update(readFileSync(p)).digest('hex');
+    manifest.files[relative(DATA_DIR, p)] = createHash('sha256')
+      .update(readFileSync(p))
+      .digest('hex');
   }
-  manifest.files = Object.fromEntries(Object.entries(manifest.files).sort(([a], [b]) => (a < b ? -1 : 1)));
+  manifest.files = Object.fromEntries(
+    Object.entries(manifest.files).sort(([a], [b]) => (a < b ? -1 : 1)),
+  );
   writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
 }
 
@@ -128,7 +156,10 @@ function main(argv) {
   }
   const sampleDir = out ? resolve(out) : join(DATA_DIR, `samples/term-seed${seed}`);
   written.push(
-    ...writeSet(sampleDir, { 'applications.csv': toCsv(buildSample({ seed, size })), 'lots.csv': lotsCsv }),
+    ...writeSet(sampleDir, {
+      'applications.csv': toCsv(buildSample({ seed, size })),
+      'lots.csv': lotsCsv,
+    }),
   );
   console.log(`Sample: ${size} applicants (seed ${seed}) -> ${relative(process.cwd(), sampleDir)}`);
   updateManifest(written.filter((p) => p.startsWith(DATA_DIR)));

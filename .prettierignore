@@ -2,5 +2,10 @@ node_modules
 dist
 coverage
 package-lock.json
-data/**/*.csv
 docs
+# Generator output only (data/generator/*.js is real source and should be formatted).
+# These are regenerated with `npm run gen:data`, not hand-formatted; MANIFEST.json
+# hashes would otherwise drift from what the generator actually produces.
+data/fixtures
+data/samples
+data/MANIFEST.json

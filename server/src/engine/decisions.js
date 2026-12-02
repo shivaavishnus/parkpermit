@@ -78,8 +78,18 @@ export function resolveDecision({ lots, placements, applicantsById, config, appI
   const byId = applicantPatch
     ? new Map([...applicantsById, [appId, { ...a, ...applicantPatch }]])
     : applicantsById;
-  const occupancy = computeOccupancy({ lots, placements: placementsNext, applicantsById: byId, config });
-  const violations = findViolations({ lots, placements: placementsNext, applicantsById: byId, occupancy });
+  const occupancy = computeOccupancy({
+    lots,
+    placements: placementsNext,
+    applicantsById: byId,
+    config,
+  });
+  const violations = findViolations({
+    lots,
+    placements: placementsNext,
+    applicantsById: byId,
+    occupancy,
+  });
   if (violations.length) throw new RuleViolation(violations);
   return {
     placements: placementsNext,

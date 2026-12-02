@@ -24,7 +24,9 @@ export function buildLots() {
     bike_accessible: 2,
     bike_visitor: 5,
     bike_reserved: 0,
-    ...Object.fromEntries(BLOCKS.map((t) => [`dist_${t}`, Math.abs(POSITION[b] - POSITION[t]) + 80])),
+    ...Object.fromEntries(
+      BLOCKS.map((t) => [`dist_${t}`, Math.abs(POSITION[b] - POSITION[t]) + 80]),
+    ),
     past_peak_count: PAST_PEAK[b],
   }));
 }

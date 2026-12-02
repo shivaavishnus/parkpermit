@@ -23,7 +23,8 @@ export function priorityComparator(lot, config) {
 
 /** Order used where no single lot applies (fallback): type rank, then id. */
 export function groupComparator(config) {
-  return (a, b) => config.typeRank[a.type] - config.typeRank[b.type] || compareIds(a.appId, b.appId);
+  return (a, b) =>
+    config.typeRank[a.type] - config.typeRank[b.type] || compareIds(a.appId, b.appId);
 }
 
 /** Lots ordered by distance to a home block, tie-broken by lot id. */

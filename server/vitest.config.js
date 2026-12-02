@@ -7,7 +7,7 @@ export default defineConfig({
     hookTimeout: 60000,
     coverage: {
       include: ['src/engine/**/*.js'],
-      exclude: ['src/engine/cli.js'],
+      exclude: ['src/engine/cli.js', 'src/engine/types.js'],
       thresholds: { lines: 90, branches: 90, functions: 90, statements: 90 },
     },
   },

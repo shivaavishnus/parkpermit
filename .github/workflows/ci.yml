@@ -1,0 +1,30 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+concurrency: { group: 'ci-${{ github.ref }}', cancel-in-progress: true }
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npm run test:engine -w server -- --coverage
+      - run: npm test -w server
+      - run: npm run uat
+      - run: npm run check:data
+      - uses: actions/upload-artifact@v4
+        with: { name: coverage, path: server/coverage }
+# The client-test, build, docker and secret-scan jobs from docs/CICD.md land once
+# client/src and server/Dockerfile exist (implementation plan checkpoint 6 / E9).

@@ -11,7 +11,15 @@ const pick = (occ, lotId, vehicle) => (lotId && occ[lotId] ? occ[lotId][vehicle]
  * @param {{ lots: any[], placements: any[], applicantsById: Map<string, any>, config: any,
  *           appId: string, targetLotId: string, bayType?: 'accessible'|'general' }} input
  */
-export function previewMove({ lots, placements, applicantsById, config, appId, targetLotId, bayType }) {
+export function previewMove({
+  lots,
+  placements,
+  applicantsById,
+  config,
+  appId,
+  targetLotId,
+  bayType,
+}) {
   const blocking = [];
   const warnings = [];
   const current = placements.find((p) => p.appId === appId);
@@ -52,7 +60,8 @@ export function previewMove({ lots, placements, applicantsById, config, appId, t
   }
 
   const rank = applicant.prefs.indexOf(targetLotId);
-  if (target && rank === -1) warnings.push(`${target.name} is not one of this applicant's choices.`);
+  if (target && rank === -1)
+    warnings.push(`${target.name} is not one of this applicant's choices.`);
 
   const next = {
     ...current,

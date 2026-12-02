@@ -60,13 +60,18 @@ parkpermit/
 │       │   ├── ingestService.js  allocationService.js  moveService.js
 │       │   ├── decisionService.js  approvalService.js  auditService.js
 │       ├── ingest/
-│       │   ├── parseCsv.js  schemas.js  normalise.js   # varies, same-lot, inactive, past occupancy
+│       │   ├── parseCsv.js  normalise.js  index.js     # varies, same-lot, inactive, past occupancy
 │       ├── engine/               # PURE: no I/O, no mongoose imports
-│       │   ├── index.js          # allocate()
-│       │   ├── capacity.js  exclusions.js  accessibilityPass.js
-│       │   ├── generalPass.js  fallback.js  flags.js  reasons.js
-│       │   ├── checks.js         # fits(), previewMove(), assertInvariants()
+│       │   ├── index.js          # allocate(): exclusions, accessibility pass, general pass, fallback, flags
+│       │   ├── capacity.js       # BR-1 general/accessible capacity per lot and vehicle
+│       │   ├── occupancy.js      # per-window load, peak %, OVERCROWDING_RISK flag
+│       │   ├── reasons.js        # one-sentence outcome reasons and unmet-choice causes
+│       │   ├── checks.js         # fits(), findViolations()/assertInvariants()
+│       │   ├── moves.js          # previewMove(), applyMove(), restorePlacement()
+│       │   ├── decisions.js      # resolveDecision() for the E5 decision list
+│       │   ├── summary.js        # dashboard KPIs (choice rate, unplaced, decisions)
 │       │   ├── sort.js           # priority comparator
+│       │   ├── types.js          # JSDoc typedefs only
 │       │   └── cli.js            # read-only CLI used by the run-allocation skill
 │       ├── models/
 │       │   ├── User.js  Term.js  Lot.js  Applicant.js  Allocation.js  AuditEvent.js
@@ -89,6 +94,7 @@ parkpermit/
 └── docs/
     ├── BRIEF.md  PRD.md  ARCHITECTURE.md  APP_FLOW.md
     ├── CICD.md  PROJECT_STRUCTURE.md  SKILLS.md
+    ├── DECISIONS.md              # running log of what's built and why; read before starting a task
     └── backlog/                  # feature, epic, story, and task folders
 ```
 

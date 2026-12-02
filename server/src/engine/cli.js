@@ -47,7 +47,9 @@ console.log(`Warnings: ${data.warnings.length}  Issues: ${JSON.stringify(data.su
 console.log('Lot     Pool  Cap  Early  Aft  Night  Peak  Acc   Permits  Flags');
 for (const [lotId, pools] of Object.entries(result.occupancy)) {
   for (const [v, p] of Object.entries(pools)) {
-    const flags = [p.over && 'OVER', p.risk && 'RISK', p.shared && 'shared'].filter(Boolean).join(',');
+    const flags = [p.over && 'OVER', p.risk && 'RISK', p.shared && 'shared']
+      .filter(Boolean)
+      .join(',');
     console.log(
       `${lotId.padEnd(7)} ${v.padEnd(5)} ${String(p.generalCap).padStart(3)}  ${String(p.load.early).padStart(5)}  ${String(p.load.afternoon).padStart(3)}  ${String(p.load.night).padStart(5)}  ${pct(p.peakPct).padStart(4)}  ${p.accessibleUsed}/${p.accessibleCap}  ${String(p.permits).padStart(7)}  ${flags}`,
     );
@@ -62,9 +64,12 @@ console.log(
 );
 console.log(`\nDecision list (${s.openDecisions}):`);
 for (const p of result.placements.filter(
-  (p) => (p.flags.includes('NEEDS_DECISION') || p.flags.includes('NO_LONGER_ON_CAMPUS')) && !p.resolved,
+  (p) =>
+    (p.flags.includes('NEEDS_DECISION') || p.flags.includes('NO_LONGER_ON_CAMPUS')) && !p.resolved,
 ))
-  console.log(`  ${p.appId} [${p.status}${p.lotId ? ' ' + p.lotId : ''}] ${p.flags.join(',')} - ${p.reason}`);
+  console.log(
+    `  ${p.appId} [${p.status}${p.lotId ? ' ' + p.lotId : ''}] ${p.flags.join(',')} - ${p.reason}`,
+  );
 
 const diff = arg('diff');
 if (diff) {
@@ -73,7 +78,9 @@ if (diff) {
   for (const p of result.placements) {
     const q = prev.get(p.appId);
     if (!q || q.lotId !== p.lotId || q.status !== p.status || q.bayType !== p.bayType)
-      console.log(`  ${p.appId}: ${q ? `${q.status} ${q.lotId}` : 'new'} -> ${p.status} ${p.lotId}`);
+      console.log(
+        `  ${p.appId}: ${q ? `${q.status} ${q.lotId}` : 'new'} -> ${p.status} ${p.lotId}`,
+      );
   }
 }
 const json = arg('json');
