@@ -6,6 +6,7 @@ import { validate } from '../middleware/validate.js';
 import { Term } from '../models/Term.js';
 import { ingestTermUpload } from '../services/ingestService.js';
 import { allocationRouter } from './allocation.js';
+import { decisionsRouter } from './decisions.js';
 import { notFound, validationError } from '../errors.js';
 
 export const termsRouter = Router();
@@ -71,3 +72,4 @@ termsRouter.post(
 );
 
 termsRouter.use('/:termId', allocationRouter);
+termsRouter.use('/:termId', decisionsRouter);

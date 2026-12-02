@@ -1,5 +1,7 @@
-/** E4-S1-T3: placement rate per choice rank, plus unplaced and open-decision counts. */
-export function KpiStrip({ summary }) {
+import { Link } from 'react-router-dom';
+
+/** E4-S1-T3, E5-S1-T3: placement rate per choice rank, plus unplaced and open-decision counts. */
+export function KpiStrip({ summary, termId }) {
   const total = summary.considered || 1;
   const pct = (rank) => `${Math.round(((summary.byChoiceRank[rank] ?? 0) / total) * 100)}%`;
 
@@ -23,7 +25,13 @@ export function KpiStrip({ summary }) {
       </div>
       <div>
         <dt>Open decisions</dt>
-        <dd>{summary.openDecisions}</dd>
+        <dd>
+          {termId ? (
+            <Link to={`/terms/${termId}/decisions`}>{summary.openDecisions}</Link>
+          ) : (
+            summary.openDecisions
+          )}
+        </dd>
       </div>
     </dl>
   );

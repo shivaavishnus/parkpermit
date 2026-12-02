@@ -40,7 +40,7 @@ export function TermDashboardPage() {
     <main>
       <h1>Term dashboard</h1>
       <p>Proposed allocation &middot; last run {new Date(data.runAt).toLocaleString()}.</p>
-      <KpiStrip summary={data.summary} />
+      <KpiStrip summary={data.summary} termId={termId} />
       <ul className="lot-cards">
         {lots.map((lot) => (
           <LotCard

@@ -5,7 +5,7 @@ import { Applicant } from '../models/Applicant.js';
 import { Allocation } from '../models/Allocation.js';
 import { notFound, ruleBlocked } from '../errors.js';
 
-const toEngineLot = (doc) => ({
+export const toEngineLot = (doc) => ({
   lotId: doc.lotId,
   name: doc.name,
   block: doc.block,
@@ -15,7 +15,7 @@ const toEngineLot = (doc) => ({
   pastPeakCount: doc.pastPeakCount,
 });
 
-const toEngineApplicant = (doc) => ({
+export const toEngineApplicant = (doc) => ({
   appId: doc.appId,
   type: doc.type,
   homeBlock: doc.homeBlock,

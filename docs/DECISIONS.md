@@ -157,3 +157,29 @@ This is a log, not a design doc: a decision that changes a PRD/ARCHITECTURE rule
 **Open questions:** none.
 
 ---
+
+## 2026-12-02 — Checkpoint 5: E5 · Decision list
+
+**Status:** done
+
+**Scope:** `server/src/models/AuditEvent.js`, `server/src/services/{decisionService,allocationService}.js`, `server/src/routes/{decisions,terms}.js`, `server/src/middleware/errorHandler.js`, `server/test/api/decisions.test.js`; `client/src/api/decisions.js`, `client/src/pages/DecisionsPage.jsx`, `client/src/components/DecisionActions.jsx`, `client/src/components/KpiStrip.jsx`, `client/src/pages/TermDashboardPage.jsx`, `client/src/routes.jsx`, `client/src/__tests__/DecisionsPage.test.jsx`.
+
+**Context:** builds both E5 stories (the open decision list and resolving a decision) in one pass, same as checkpoint 4 did for E4. The engine side (`engine/decisions.js`'s `resolveDecision`, `engine/moves.js`'s `applyMove`) was already code-complete and tested as of checkpoint 0; this checkpoint wires it to HTTP and the UI, and adds the `AuditEvent` model the ERD always had but nothing had created yet.
+
+**Decided:**
+
+- The decision list's population and ordering is entirely derived from existing engine output, not reimplemented: `listDecisions` filters `Allocation.placements` to `!resolved && (NEEDS_DECISION || NO_LONGER_ON_CAMPUS)` — the same predicate `engine/summary.js`'s `openDecisions` KPI already uses — then sorts by a priority rank (accessibility-unmet holder → inactive/excluded → unplaced → suggested), tie-broken by `appId`. Because both numbers come from the same placement set, the dashboard KPI and the unfiltered decision-list count agree by construction (asserted in `decisions.test.js`), satisfying E5-S1-T3 without duplicating the count logic.
+- E5-S2's "move" action is **not** the full E6-S1 Move dialog (live before/after preview, debounced `/moves/preview`) — that dialog and its dedicated endpoint are E6's scope, not built yet. Instead, `resolveOpenDecision` calls the same pure, already-tested `engine/moves.js#applyMove` that E6 will call too, through a minimal inline form (target-lot select + note, no bay-type picker — the engine's own accessible→general fallback default is used). A blocked attempt that needs an override reason surfaces the engine's own message (`RULE_BLOCKED`, "Override reason required…"); the UI reveals an override-reason field and lets the admin resubmit, rather than a live preview. This is a deliberate, narrower slice than E6's AC — flagged here so it isn't mistaken for E6 being done.
+- Added `errorHandler.js` handling for `engine/checks.js#RuleViolation` → `409 RULE_BLOCKED` with `details.violations`. Nothing threw this across HTTP before (moves/decisions didn't exist yet), so the mapping didn't exist; `ARCHITECTURE.md` §3 already says "a violation is a 409," this just implements it.
+- "Note required" and "unknown action" are both rejected at the HTTP layer by zod (`400 VALIDATION`) before reaching the engine, even though `engine/decisions.js#resolveDecision` also enforces a non-empty note itself (it throws `RuleViolation` there, for callers that don't go through HTTP, e.g. the `run-allocation` CLI). The two checks don't conflict — zod catches the common case with a clearer 400 before the engine's own 409 guard would.
+- Exported `toEngineLot`/`toEngineApplicant` from `allocationService.js` instead of duplicating the Mongoose→engine mapping in `decisionService.js`.
+- A successful `move` also clears the `approvals` entry (per `ARCHITECTURE.md` §5.4) for both the source and target lot on the `Allocation` document, matching what E6-S2 will require — harmless right now since E7 (approve) doesn't exist yet and every lot's approval is already `false`, but keeps `applyMove`'s one real caller correct as more of the pipeline is built.
+- `AuditEvent` is written for every resolve (`decision:<action>` or `move`), with the placement's own `before`/`after` snapshot and the admin's cleaned note — a blocked attempt (missing override, invalid transition) persists and audits nothing, confirmed by a test.
+- `resolveOpenDecision` returns the same shape as `listDecisions` (a fresh, unfiltered read after the write) so a non-TanStack caller gets a self-consistent result; the React client instead relies on TanStack Query's `invalidateQueries` on `['decisions', termId]` and `['allocation', termId]` and ignores the POST body, consistent with how `UploadPage`/`TermDashboardPage` already separate "did the write succeed" from "what does the screen show now."
+- `KpiStrip`'s "Open decisions" number is now a link to `/terms/:termId/decisions` when a `termId` prop is passed (optional, so `TermDashboardPage`'s own test needed no change) — the only "open the decision list from the dashboard" entry point APP_FLOW.md asks for.
+
+**Verified:** `npm test -w server` (209 tests, 13 new) and `npm test -w client` (23 tests, 5 new), `npm run uat`, `npm run lint`, `npm run build -w client`, `node scripts/check-data-manifest.js` all green. **Not verified in an actual browser** (same limitation as checkpoints 3b/4): relied on the Testing Library suite rather than interactive click-through.
+
+**Open questions:** none.
+
+---
