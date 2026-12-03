@@ -83,10 +83,16 @@ jobs:
         run: npm run build:lambda
       - name: Smoke-test the Lambda bundle (API Gateway v2 events, UAT fixture)
         run: npm run smoke:lambda
+      - name: Azure App Service package (API + client, one origin)
+        run: npm run build:azure
+      - name: Smoke-test the Azure package (node server.mjs, UAT fixture)
+        run: npm run smoke:azure
       - uses: actions/upload-artifact@v4
         with: { name: client-dist, path: client/dist, retention-days: 7 }
       - uses: actions/upload-artifact@v4
         with: { name: lambda-zip, path: build/lambda.zip, retention-days: 7 }
+      - uses: actions/upload-artifact@v4
+        with: { name: azure-zip, path: build/azure.zip, retention-days: 7 }
 
   secret-scan:
     name: Secret scan
