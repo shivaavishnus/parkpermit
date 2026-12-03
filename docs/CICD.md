@@ -1,132 +1,126 @@
 # ParkPermit — CI/CD
 
+GitHub Actions builds and tests every push, deploys **only `main`** to AWS, and publishes
+release notes for every push to `main`. Skills: `ci-pipeline`, `deploy-aws`, `release-notes`.
+
+```mermaid
+flowchart LR
+  B[Push to a branch] --> CI1["ci.yml<br/>lint · tests · UAT · build · smoke · secret scan · notes preview"]
+  CI1 --> PR[Pull request<br/>required checks]
+  PR -->|squash merge| M[Push to main]
+  M --> G{Main only?}
+  G -->|no| X[Fail, nothing deployed]
+  G -->|yes| CI2[ci.yml via workflow_call]
+  CI2 --> D["Deploy job<br/>environment: production<br/>OIDC → AWS"]
+  D --> S[Smoke test live site]
+  S --> R[GitHub Release vX.Y.Z<br/>with generated notes]
+```
+
 ## 1. Branch strategy
-Trunk-based with short-lived branches.
 
 | Branch | Purpose | Rules |
-|---|---|---|
-| `main` | Always deployable; auto-deploys to **staging** | Protected: PR only, 1 approval, all checks green, linear history (squash merge), no force push |
-| `feat/E<epic>-S<story>-<slug>` | Story work, e.g. `feat/E3-S3-general-pass` | Lives ≤ 2 days; rebased on `main` |
-| `fix/<slug>` | Bug fixes | Same as feature |
-| `chore/<slug>`, `docs/<slug>` | Tooling and docs | Same checks |
-| Tags `v0.x.y` | Release to **production** | Created from `main`; deploy needs manual approval in the `production` environment |
+| --- | --- | --- |
+| `main` | Always deployable; **the only branch that deploys** | PR only (squash), required checks, linear history, no force pushes |
+| `feat/E<epic>-S<story>-<slug>` | Story work, e.g. `feat/E7-S1-approve-lot` | Short-lived; rebased on `main` |
+| `fix/<slug>`, `chore/<slug>`, `docs/<slug>`, `ci/<slug>` | Fixes, tooling, docs | Same checks |
+| Tags `v*` | Created by CI after each successful `main` deploy | Never created by hand |
 
-Commits follow Conventional Commits (`feat(engine): shift-window fit check`). The PR title must reference a story ID.
+Commits and PR titles follow Conventional Commits (`feat(engine): shift-window fit check`) and
+name the story ID, because release notes are generated from them.
 
-## 2. PR checks (required)
+## 2. Checks on every push (`.github/workflows/ci.yml`)
+
 | Check | Command | Fails when |
-|---|---|---|
-| Lint | `npm run lint` (ESLint + Prettier check, client and server) | Any error |
-| Unit tests: engine | `npm run test:engine -w server` | Any failure, or engine coverage < 90% lines / branches |
-| Unit + API tests | `npm test -w server` (Vitest + Supertest + mongodb-memory-server) | Any failure |
-| Client tests | `npm test -w client` (Vitest + Testing Library) | Any failure |
-| UAT fixture | `npm run uat` (runs engine on `data/fixtures/uat`, asserts UAT-1..7) | Any UAT expectation fails |
-| Build | `npm run build -w client`, `docker build server` | Build error |
-| Secret scan | gitleaks action | Secret detected |
-| Real-data guard | script that fails if `data/` contains files not produced by the generator manifest | Unknown CSV committed |
+| --- | --- | --- |
+| Lint | `npm run lint` | ESLint error or Prettier difference |
+| Server tests | engine coverage, `npm test -w server`, `npm run uat`, `npm run check:data`, `npm run test:scripts` | test failure, engine coverage < 90%, UAT-1..7 failure, unknown file in `data/` |
+| Client tests | `npm test -w client` | test failure |
+| Build | client build with `VITE_API_URL=/api`, `npm run build:lambda`, `npm run smoke:lambda` | build error, or the bundled Lambda fails the smoke test (health, origin check, login cookie, CSV upload, allocation of the UAT fixture) |
+| Secret scan | gitleaks (full history) | a secret is detected |
+| Release notes | `scripts/release-notes.js --preview` into the run summary | script error |
 
-PR template checklist: story ID, UAT cases touched, screenshots for UI changes, "engine output changed?" with fixture diff.
+Required for merging into `main` (`scripts/setup-github.sh protect`): Lint, Server tests,
+Client tests, Build, Secret scan.
 
-## 3. Workflows
+## 3. Deploy (`.github/workflows/deploy.yml`)
 
-### `.github/workflows/ci.yml`
-```yaml
-name: ci
-on:
-  pull_request:
-  push:
-    branches: [main]
-concurrency: { group: ci-${{ github.ref }}, cancel-in-progress: true }
-jobs:
-  lint:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 20, cache: npm }
-      - run: npm ci
-      - run: npm run lint
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 20, cache: npm }
-      - run: npm ci
-      - run: npm run test:engine -w server -- --coverage
-      - run: npm test -w server
-      - run: npm test -w client
-      - run: npm run uat
-      - uses: actions/upload-artifact@v4
-        with: { name: coverage, path: server/coverage }
-  build:
-    needs: [lint, test]
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 20, cache: npm }
-      - run: npm ci
-      - run: npm run build -w client
-      - run: docker build -t parkpermit-server ./server
-      - uses: actions/upload-artifact@v4
-        with: { name: client-dist, path: client/dist }
-  secrets:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - uses: gitleaks/gitleaks-action@v2
+Runs on push to `main` (and manual re-runs, which the guard refuses on any other ref):
+
+1. **Main only:** guard job fails unless `github.ref == refs/heads/main`.
+2. **CI:** the full `ci.yml` via `workflow_call`.
+3. **Deploy to AWS** (environment `production`, OIDC, no stored AWS keys): upload the Lambda zip →
+   `cloudformation deploy` `infra/app.yml` → sync the client to S3 (hashed assets immutable,
+   `index.html` no-cache) → invalidate `/index.html` → smoke test `/api/health` and `/`.
+   Skipped, not failed, until the repository variables exist.
+4. **Release notes:** tag `vX.Y.Z` and publish a GitHub Release with the generated notes and the
+   deployment result. Runs only if CI passed and the deploy succeeded (or was skipped because AWS
+   is not configured yet). One release per commit.
+
+Deploys never overlap (`concurrency: deploy-production`).
+
+### Only main can deploy: three locks
+
+| Layer | Lock |
+| --- | --- |
+| Workflow | `on: push: branches: [main]` plus the **Main only** guard job |
+| GitHub | Environment `production` with deployment branch policy `main` only |
+| AWS | Deploy role trust policy accepts only `repo:<owner>/parkpermit:environment:production` tokens |
+
+## 4. AWS architecture (`infra/`)
+
+```mermaid
+flowchart LR
+  U[Admin browser] -->|HTTPS| CF[CloudFront]
+  CF -->|"/ (OAC)"| S3[(S3 site bucket<br/>private)]
+  CF -->|"/api/* + X-Origin-Verify"| API[API Gateway HTTP API]
+  API --> L[Lambda: Express API<br/>Node 22 arm64]
+  L --> SM[Secrets Manager]
+  L --> DB[(MongoDB Atlas)]
 ```
 
-### `.github/workflows/deploy.yml`
-```yaml
-name: deploy
-on:
-  workflow_run:
-    workflows: [ci]
-    types: [completed]
-    branches: [main]
-  push:
-    tags: ['v*']
-jobs:
-  staging:
-    if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
-    environment: staging
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: ./scripts/deploy.sh staging   # client → static host, server image → Node host
-        env:
-          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
-          MONGODB_URI: ${{ secrets.MONGODB_URI_STAGING }}
-      - run: ./scripts/smoke.sh ${{ vars.STAGING_URL }}   # /api/health + login page
-  production:
-    if: startsWith(github.ref, 'refs/tags/v')
-    environment: production            # requires manual approval
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: ./scripts/deploy.sh production
-        env:
-          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
-          MONGODB_URI: ${{ secrets.MONGODB_URI_PROD }}
-      - run: ./scripts/smoke.sh ${{ vars.PROD_URL }}
-```
+- **One domain** (the CloudFront URL) for the site and `/api`, so the httpOnly
+  `SameSite=Strict` session cookie works with no CORS.
+- **Origin check:** CloudFront adds `X-Origin-Verify`; the API rejects requests without it.
+- **Secrets:** `parkpermit/production/app` (MongoDB URI, JWT secret, admin email and password hash)
+  and `parkpermit/production/origin`, read by Lambda at cold start. Nothing secret in GitHub.
+- **Least privilege:** CI's role can only update the `parkpermit-production` stack through a
+  CloudFormation execution role scoped to `parkpermit-production-*` resources, upload bundles,
+  publish the site and invalidate the cache.
 
-## 4. Environments and secrets
-| Env | Client | Server | DB | Data |
-|---|---|---|---|---|
-| local | `vite` :5173 | `nodemon` :4000 | Docker `mongo:7` | generated synthetic |
-| staging | static host preview | Node host | Atlas (staging) | seeded synthetic on each deploy |
-| production | static host | Node host | Atlas (prod) | synthetic for the MVP |
+| File | Deployed by | Contents |
+| --- | --- | --- |
+| `infra/bootstrap.yml` | An AWS admin, once | GitHub OIDC provider, deploy role, CloudFormation execution role, artifact bucket, secrets |
+| `infra/app.yml` | `deploy.yml` on every `main` push | S3 site bucket, CloudFront (OAC, SPA rewrite function, `/api/*` behaviour), HTTP API, Lambda, log group |
 
-Secrets live in GitHub Environments only: `MONGODB_URI_*`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, `DEPLOY_TOKEN`. Nothing is committed. `.env.example` lists names only.
+## 5. One-time AWS setup
 
-The hosting provider is not decided yet. `scripts/deploy.sh` keeps the workflow provider-agnostic until it is.
+1. MongoDB Atlas cluster and database user; copy the `mongodb+srv://` URI.
+2. `aws cloudformation deploy --stack-name parkpermit-bootstrap --template-file infra/bootstrap.yml --capabilities CAPABILITY_NAMED_IAM --region <region>`
+3. Put `MONGODB_URI`, `ADMIN_EMAIL` and `ADMIN_PASSWORD_HASH` into the `parkpermit/production/app` secret.
+4. Seed the admin once: `MONGODB_URI=… ADMIN_EMAIL=… ADMIN_PASSWORD_HASH=… npm run seed:admin -w server`.
+5. Repository variables from the bootstrap outputs: `AWS_REGION`, `AWS_DEPLOY_ROLE_ARN`,
+   `AWS_CFN_EXEC_ROLE_ARN`, `AWS_ARTIFACT_BUCKET`, `AWS_APP_SECRET_ARN`, `AWS_ORIGIN_SECRET_ARN`
+   (`scripts/setup-github.sh variables`).
+6. `scripts/setup-github.sh environment` (done) and, once `ci.yml` is on `main`,
+   `scripts/setup-github.sh protect`.
+7. Re-run `deploy` on `main`; the URL appears on the **production** environment.
 
-## 5. Definition of done (per story)
-- Acceptance criteria met and demoed on staging
-- Engine changes: unit tests added and UAT fixture still green
-- Lint and all checks pass; reviewed and squash-merged
-- Docs updated if behaviour, API or data model changed
+## 6. Release notes
+
+Generated from Conventional Commits by `scripts/release-notes.js` on every push: a preview on
+branches, a published GitHub Release (`vX.Y.Z`) on `main` after deploy. Sections: breaking
+changes, features, fixes, docs, CI, maintenance; PR links; backlog story IDs. Versioning: first
+release `v0.1.0`; before 1.0 features and breaking changes bump minor, others patch. Details in
+the `release-notes` skill.
+
+## 7. Rollback
+
+Revert the change on `main` through a PR; the pipeline redeploys the previous code and releases
+it. Lambda bundles are kept in the artifact bucket for 90 days.
+
+## 8. Definition of done (per story)
+
+- Acceptance criteria met and demonstrated on the deployed site.
+- Engine changes: unit tests added and UAT fixture still green.
+- All checks pass; reviewed and squash-merged; release notes read correctly.
+- Docs updated if behaviour, API, infrastructure or the data model changed.

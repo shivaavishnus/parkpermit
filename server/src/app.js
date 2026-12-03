@@ -6,11 +6,14 @@ import { env } from './config/env.js';
 import { authRouter } from './routes/auth.js';
 import { termsRouter } from './routes/terms.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { originVerify } from './middleware/originVerify.js';
 import { notFound } from './errors.js';
 
 /** The Express app, exported (not listening) so Supertest can exercise it directly. */
 export const app = express();
 
+app.set('trust proxy', env.trustProxy);
+app.use(originVerify(env.originVerifySecret));
 app.use(helmet());
 app.use(cors({ origin: env.clientOrigin, credentials: true }));
 app.use(cookieParser());

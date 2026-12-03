@@ -124,13 +124,13 @@ Story points use the Fibonacci scale (1, 2, 3, 5, 8, 13).
 | E8-S1 | As the team, we generate synthetic CSVs covering every UAT case. | Seeded generator produces ~180 applicants and 5 lots; at least one lot oversubscribed; named fixture rows for UAT-1..7 (see §8); no real names. | 3 | all |
 | E8-S2 | As the team, UAT is scripted and repeatable. | `check-uat` runs the engine on the fixture and asserts each UAT expectation; result table in the PR. | 3 | all |
 
-### E9 — CI/CD (5 SP)
+### E9 — CI/CD (8 SP)
 | ID | Story | Acceptance criteria | SP | UAT |
 |---|---|---|---|---|
 | E9-S1 | As the team, every PR is linted, tested and built. | Workflow per [CICD.md](CICD.md); PR blocked on failure; engine coverage ≥ 90%. | 3 | — |
-| E9-S2 | As the team, main deploys to staging automatically. | Merge to `main` deploys client and server to staging; tagged release deploys to production after manual approval. | 2 | — |
+| E9-S2 | As the team, every green push to `main` deploys to AWS with release notes, and nothing else can deploy. | Push to `main` deploys client (S3 + CloudFront) and API (API Gateway + Lambda) only after CI passes; no other branch, tag or manual run can deploy (workflow guard, `production` environment limited to `main`, OIDC role trusting only that environment); post-deploy smoke checks; every `main` push publishes a GitHub Release with generated notes, branch pushes get a preview; no long-lived AWS keys. | 5 | — |
 
-**Total: 86 SP.** For a 2-week sprint this needs about 3 developers at ~30 SP each. If capacity is lower, cut in this order: E6-S3 (undo), E4-S4 (copy reason), E7-S3 (full audit UI; keep the log, drop the screen), E9-S2 (production deploy).
+**Total: 89 SP.** For a 2-week sprint this needs about 3 developers at ~30 SP each. If capacity is lower, cut in this order: E6-S3 (undo), E4-S4 (copy reason), E7-S3 (full audit UI; keep the log, drop the screen), E9-S2-T4 (release notes).
 
 ## 8. UAT mapping
 | UAT | Scenario | Synthetic fixture | Expected result |

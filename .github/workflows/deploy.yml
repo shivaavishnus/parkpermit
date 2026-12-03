@@ -1,0 +1,151 @@
+name: deploy
+
+# The only workflow that touches AWS, and only for main:
+#  1. this trigger is main-only (workflow_dispatch is refused on other refs by the guard job);
+#  2. the deploy job uses the "production" environment, which accepts only the main branch;
+#  3. the AWS role trusts only tokens issued for that environment (infra/bootstrap.yml).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  guard:
+    name: Main only
+    runs-on: ubuntu-latest
+    steps:
+      - name: Refuse anything but main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Deployments run only from main (this run is for ${GITHUB_REF})."
+          exit 1
+      - run: echo "Deploying ${GITHUB_SHA} from main."
+
+  ci:
+    name: CI
+    needs: guard
+    uses: ./.github/workflows/ci.yml
+    secrets: inherit
+
+  deploy:
+    name: Deploy to AWS
+    needs: ci
+    # Skipped (not failed) until the one-time AWS setup sets the repository variables.
+    if: github.ref == 'refs/heads/main' && vars.AWS_DEPLOY_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ steps.stack.outputs.site_url }}
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      site_url: ${{ steps.stack.outputs.site_url }}
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      STACK: parkpermit-production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: lambda-zip, path: artifacts }
+      - uses: actions/download-artifact@v4
+        with: { name: client-dist, path: artifacts/client-dist }
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: parkpermit-deploy-${{ github.run_id }}
+
+      - name: Upload the Lambda bundle
+        run: |
+          KEY="lambda/${GITHUB_SHA}.zip"
+          aws s3 cp artifacts/lambda.zip "s3://${{ vars.AWS_ARTIFACT_BUCKET }}/${KEY}"
+          echo "ARTIFACT_KEY=${KEY}" >> "$GITHUB_ENV"
+
+      - name: Deploy the app stack
+        run: |
+          aws cloudformation deploy \
+            --stack-name "$STACK" \
+            --template-file infra/app.yml \
+            --role-arn "${{ vars.AWS_CFN_EXEC_ROLE_ARN }}" \
+            --capabilities CAPABILITY_NAMED_IAM \
+            --no-fail-on-empty-changeset \
+            --parameter-overrides \
+              ArtifactBucket="${{ vars.AWS_ARTIFACT_BUCKET }}" \
+              ArtifactKey="${ARTIFACT_KEY}" \
+              AppSecretArn="${{ vars.AWS_APP_SECRET_ARN }}" \
+              OriginSecretArn="${{ vars.AWS_ORIGIN_SECRET_ARN }}" \
+            --tags app=parkpermit env=production commit="${GITHUB_SHA}"
+
+      - name: Read stack outputs
+        id: stack
+        run: |
+          out() { aws cloudformation describe-stacks --stack-name "$STACK" \
+            --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text; }
+          echo "site_url=$(out SiteUrl)" >> "$GITHUB_OUTPUT"
+          echo "bucket=$(out SiteBucketName)" >> "$GITHUB_OUTPUT"
+          echo "distribution=$(out DistributionId)" >> "$GITHUB_OUTPUT"
+
+      - name: Publish the client
+        run: |
+          BUCKET="${{ steps.stack.outputs.bucket }}"
+          # Hashed assets are immutable; index.html must always be revalidated.
+          aws s3 sync artifacts/client-dist "s3://${BUCKET}" --delete \
+            --exclude index.html --cache-control "public,max-age=31536000,immutable"
+          aws s3 cp artifacts/client-dist/index.html "s3://${BUCKET}/index.html" \
+            --cache-control "no-cache" --content-type "text/html; charset=utf-8"
+          aws cloudfront create-invalidation \
+            --distribution-id "${{ steps.stack.outputs.distribution }}" --paths /index.html
+
+      - name: Smoke test the live site
+        run: |
+          URL="${{ steps.stack.outputs.site_url }}"
+          for i in $(seq 1 20); do
+            if curl -fsS "${URL}/api/health" | grep -q '"ok":true' && curl -fsS "${URL}/" | grep -q 'id="root"'; then
+              echo "Live: ${URL}"; exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::Smoke test failed for ${URL}"; exit 1
+
+  release:
+    name: Release notes
+    needs: [ci, deploy]
+    # Every push to main gets a release: after a successful deploy, or noted as not deployed
+    # while AWS is not configured yet. Never after a failed CI or deploy.
+    if: >-
+      always() && github.ref == 'refs/heads/main' && needs.ci.result == 'success' &&
+      (needs.deploy.result == 'success' || needs.deploy.result == 'skipped')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Generate and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE_URL: ${{ needs.deploy.outputs.site_url }}
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
+        run: |
+          if [ -n "$(git tag --points-at HEAD --list 'v*')" ]; then
+            echo "This commit is already released: $(git tag --points-at HEAD --list 'v*')"; exit 0
+          fi
+          if [ "$DEPLOY_RESULT" = "success" ]; then
+            DEPLOYMENT="Production · ${SITE_URL} · commit ${GITHUB_SHA::7}"
+          else
+            DEPLOYMENT="Not deployed: AWS deployment is not configured yet (docs/CICD.md, one-time AWS setup)"
+          fi
+          node scripts/release-notes.js --out notes.md --json-out release.json --deployment "$DEPLOYMENT"
+          VERSION=$(node -p "require('./release.json').version")
+          gh release create "$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --notes-file notes.md
+          { echo "Released ${VERSION}"; echo; cat notes.md; } >> "$GITHUB_STEP_SUMMARY"

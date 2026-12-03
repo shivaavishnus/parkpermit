@@ -42,9 +42,10 @@ Two-week MVP for campus parking permit allocation. One user: the parking admin. 
 - Branches `feat/E<n>-S<n>-<slug>`, Conventional Commits, squash-merge to `main` via PR with green checks (see docs/CICD.md).
 - Build epic by epic in PRD order. Engine (E3) has tests before UI depends on it.
 - **Before starting any task or plan, read `docs/DECISIONS.md`** for current status and prior decisions; add or update an entry there when the task or checkpoint finishes.
-- Skills in `.claude/skills/`: `generate-synthetic-data`, `write-tests`, `review-code`, `ui-ux`, `write-user-stories`, `run-allocation`, `check-uat`; UI: `v0-to-vite`, `design-system`, `occupancy-dataviz`, `motion-design`, `3d-campus-view`, `e2e-a11y-testing`, `frontend-performance` (see docs/SKILLS.md).
+- Skills in `.claude/skills/`: `generate-synthetic-data`, `write-tests`, `review-code`, `ui-ux`, `write-user-stories`, `run-allocation`, `check-uat`; UI: `v0-to-vite`, `design-system`, `occupancy-dataviz`, `motion-design`, `3d-campus-view`, `e2e-a11y-testing`, `frontend-performance`; delivery: `ci-pipeline`, `deploy-aws`, `release-notes` (see docs/SKILLS.md).
+- **Only `main` deploys** (to AWS, via `.github/workflows/deploy.yml`); never deploy from a laptop or another branch. Every push to `main` publishes a release with generated notes, so PR titles must be Conventional Commits naming the story ID.
 - UI work follows `docs/UI_DESIGN.md`; v0 prompts are in `docs/V0_PROMPTS.md`.
 
 ## Commands (once scaffolded)
 
-`npm run dev` · `npm test` · `npm run test:engine -w server` · `npm run uat` · `npm run gen:data` · `npm run lint` · `docker compose up -d mongo`
+`npm run dev` · `npm test` · `npm run test:engine -w server` · `npm run uat` · `npm run gen:data` · `npm run lint` · `docker compose up -d mongo` · `npm run build:lambda && npm run smoke:lambda` · `npm run release-notes` · `npm run test:scripts`

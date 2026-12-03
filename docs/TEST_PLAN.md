@@ -32,8 +32,8 @@ Written for: the team (tech lead, developers, QA, product owner).
 | Client | Forms, lot cards, tables, copy action, redirects | Vitest, Testing Library, jsdom | `client/test/` |
 | Accessibility | WCAG 2.1 AA checks per screen | axe-core in Testing Library tests, plus a manual keyboard and screen-reader pass | `client/test/a11y/` |
 | Pipeline | Lint, tests, UAT, data manifest, secret scan, builds | GitHub Actions ([CICD.md](CICD.md)) | `.github/workflows/` |
-| Staging smoke | Health endpoint and login screen after deploy | curl, then Playwright if needed | Post-deploy job |
-| Manual UAT | Product owner runs the seven cases on staging | Checklist | Recorded in the PR |
+| Deploy smoke | Bundled Lambda in CI (`npm run smoke:lambda`); health endpoint and sign-in page after each AWS deploy | Node script, curl | Build job and post-deploy step |
+| Manual UAT | Product owner runs the seven cases on the deployed site | Checklist | Recorded in the PR |
 
 **Tooling gap:** axe-core is not yet in `client/package.json`. Add it before the accessibility tests are written.
 
@@ -43,7 +43,7 @@ Written for: the team (tech lead, developers, QA, product owner).
 | --- | --- | --- |
 | P0 | Blocks release. A failure here breaks a non-negotiable rule. | Accessible bays (E3-S2, E4-S3, E6-S2). No personal data in placement, reasons or exports (E3-S5, E4-S4, E7-S2). Admin final control (E5, E6, E7-S1, E7-S2). Determinism (E3-S3-T3). Audit (E7-S3). Auth (E1). |
 | P1 | Must work for the MVP demo. | Capacity and shift logic (E3-S1, E3-S3). Fallback (E3-S4). Dashboard and decision UI (E4, E5). Move preview (E6-S1). Upload and validation (E2). |
-| P2 | Quality and delivery. | Staging deploy and smoke checks (E9-S2). Accessibility polish beyond AA minimums. |
+| P2 | Quality and delivery. | AWS deploy from main, smoke checks and release notes (E9-S2). Accessibility polish beyond AA minimums. |
 
 ## 5. Test matrix by story
 
@@ -93,7 +93,7 @@ Case IDs are short names for the test to write. They become the test titles.
 | E8-S1 Generate synthetic UAT data | 3 | Data | Two runs with the same seed give identical output. About 180 applicants and 5 lots. At least one lot is oversubscribed in a vehicle and shift window. Rows for UAT-1..7 exist. Manifest check passes. No real names. | all | P1 |
 | E8-S2 Automate the seven UAT cases | 3 | UAT | One assertion per UAT case. A deliberately wrong expectation in a throwaway branch makes `npm run uat` exit non-zero. Pass/fail table is produced for the PR. | all | P0 |
 | E9-S1 Gate changes with CI | 3 | Pipeline | A PR with a failing lint or test check cannot merge. Engine coverage below 90% fails the build. Branch protection requires the checks. | — | P0 |
-| E9-S2 Deploy staging and tagged releases | 2 | Pipeline, smoke | Merge to `main` deploys to staging only after CI is green. A tagged release waits for manual approval. Health endpoint returns 200 and the login screen loads in both environments. | — | P1 |
+| E9-S2 Deploy main to AWS | 5 | Pipeline, smoke | Push to `main` deploys only after CI is green; branches and manual runs elsewhere are refused; health endpoint returns 200 and the sign-in page loads; a release with notes is published. | — | P1 |
 
 ## 6. Cross-cutting tests
 
@@ -121,7 +121,7 @@ These are required by the PRD but have no task in the backlog. Add them to the s
 - `npm run uat` is green.
 - Engine coverage is at least 90%.
 - No open P0 defects.
-- Product owner has signed off the seven UAT cases on staging.
+- Product owner has signed off the seven UAT cases on the deployed site.
 
 ## 8. Build order
 
@@ -145,7 +145,7 @@ These affect the expected results. Decide them before writing the related tests.
 5. **Reserved special-staff bays (PRD §10.1).** Are they 5 per lot or campus-wide? Tests assume 5 per lot.
 6. **`day` shift value (PRD §10.2).** Not in the backlog. Tests assume `varies` for day-staff workers.
 7. **Accessibility holder with no accessible bay (PRD §10.5).** Tests assume `NEEDS_DECISION` with no automatic general bay.
-8. **Staging target.** Confirm the staging host and the health endpoint path before E9-S2 smoke tests are written.
+8. **Deploy target.** Resolved: AWS (CloudFront + S3, API Gateway + Lambda, MongoDB Atlas); health endpoint `/api/health` (docs/CICD.md).
 
 ## 10. Test data
 
