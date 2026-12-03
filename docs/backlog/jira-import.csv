@@ -510,10 +510,10 @@ h3. Acceptance criteria
 Source: docs/backlog/features/04-quality-and-delivery/epics/E9-ci-cd/stories/E9-S1-gate-changes-with-ci/README.md",3,,In Progress,parkpermit,feature-quality-and-delivery,E9,,,,
 107,106,Subtask,E9-S1-T1 · Run automated checks for pull requests,"Configure lint, server and client tests, UAT, secret scanning, and the synthetic data manifest check in GitHub Actions.
 
-Story: E9-S1 · Gate changes with CI",,,In Progress,parkpermit,feature-quality-and-delivery,E9,,,,
+Story: E9-S1 · Gate changes with CI",,,Done,parkpermit,feature-quality-and-delivery,E9,,,,
 108,106,Subtask,E9-S1-T2 · Enforce coverage and build gates,"Require at least 90% engine coverage and verify the client and server build jobs run and report failures.
 
-Story: E9-S1 · Gate changes with CI",,,In Progress,parkpermit,feature-quality-and-delivery,E9,,,,
+Story: E9-S1 · Gate changes with CI",,,Done,parkpermit,feature-quality-and-delivery,E9,,,,
 109,106,Subtask,E9-S1-T3 · Require passing checks on main,"Configure branch protection so a pull request with failing required checks cannot merge.
 
 Story: E9-S1 · Gate changes with CI",,,To Do,parkpermit,feature-quality-and-delivery,E9,,,,
@@ -524,13 +524,13 @@ h3. Acceptance criteria
 * Tagged release deploys to production after manual approval.
 
 *UAT:* — · *Epic:* E9 · CI/CD
-Source: docs/backlog/features/04-quality-and-delivery/epics/E9-ci-cd/stories/E9-S2-deploy-staging-and-tagged-releases/README.md",2,,To Do,parkpermit,feature-quality-and-delivery,E9,,,,
+Source: docs/backlog/features/04-quality-and-delivery/epics/E9-ci-cd/stories/E9-S2-deploy-staging-and-tagged-releases/README.md",2,,In Progress,parkpermit,feature-quality-and-delivery,E9,,,,
 111,110,Subtask,E9-S2-T1 · Deploy green main builds to staging,"Trigger the client and server staging deployment only after CI succeeds on main.
 
-Story: E9-S2 · Deploy staging and tagged releases",,,To Do,parkpermit,feature-quality-and-delivery,E9,,,,
+Story: E9-S2 · Deploy staging and tagged releases",,,In Progress,parkpermit,feature-quality-and-delivery,E9,,,,
 112,110,Subtask,E9-S2-T2 · Gate tagged production deploys,"Require manual environment approval for version-tagged production deploys and use the environment's configured secrets.
 
-Story: E9-S2 · Deploy staging and tagged releases",,,To Do,parkpermit,feature-quality-and-delivery,E9,,,,
+Story: E9-S2 · Deploy staging and tagged releases",,,Done,parkpermit,feature-quality-and-delivery,E9,,,,
 113,110,Subtask,E9-S2-T3 · Check deployed services,"Run smoke checks for the server health endpoint and the client login screen in both environments.
 
-Story: E9-S2 · Deploy staging and tagged releases",,,To Do,parkpermit,feature-quality-and-delivery,E9,,,,
+Story: E9-S2 · Deploy staging and tagged releases",,,In Progress,parkpermit,feature-quality-and-delivery,E9,,,,
