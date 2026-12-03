@@ -209,3 +209,22 @@ This is a log, not a design doc: a decision that changes a PRD/ARCHITECTURE rule
 **Open questions:** none.
 
 ---
+
+---
+
+## 2026-12-03 — UI design direction, v0 prompts and front-end skills
+
+**Status:** proposed (docs only; no client code changed)
+
+**Scope:** `docs/UI_DESIGN.md`, `docs/V0_PROMPTS.md`, `.claude/skills/{v0-to-vite,design-system,occupancy-dataviz,motion-design,3d-campus-view,e2e-a11y-testing,frontend-performance}`, `docs/SKILLS.md`, `docs/PROJECT_STRUCTURE.md`, `CLAUDE.md`.
+
+**Context:** the client (checkpoints 3b–6) is functionally complete through E6 but essentially unstyled. The team wants a polished UI generated with Vercel v0, plus skills for advanced front-end work, including a 3D view.
+
+**Decided (to confirm before implementation):**
+- Palette from the brief, adjusted for WCAG AA: brief teal `#14877f` (4.37:1) and coral `#e4572e` (3.68:1) fail text contrast on white, so text and buttons use `#0f6e67` and `#b8401c`; coral stays decorative. All ratios are recorded in UI_DESIGN §6.
+- Adopt Tailwind CSS + shadcn/ui (Radix) + lucide-react + framer-motion in `client/`, so v0 output ports with little rework. React 18 + Vite + React Router + TanStack Query stay.
+- The 3D campus view (three.js via `@react-three/fiber@8`/`drei@9`, the React 18 lines) is an optional, lazy-loaded enhancement that visualises shift sharing. It is never the only view: HTML overlay, table toggle and 2D fallback are required.
+- Keep existing component names and tests; restyle rather than replace.
+
+**Open questions:** confirm the Tailwind/shadcn adoption and whether the 3D campus view is in MVP scope or a stretch goal after E7.
+

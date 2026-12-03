@@ -22,7 +22,14 @@ parkpermit/
 │       ├── ui-ux/SKILL.md
 │       ├── write-user-stories/SKILL.md
 │       ├── run-allocation/SKILL.md
-│       └── check-uat/SKILL.md
+│       ├── check-uat/SKILL.md
+│       ├── v0-to-vite/SKILL.md
+│       ├── design-system/SKILL.md
+│       ├── occupancy-dataviz/SKILL.md
+│       ├── motion-design/SKILL.md
+│       ├── 3d-campus-view/SKILL.md
+│       ├── e2e-a11y-testing/SKILL.md
+│       └── frontend-performance/SKILL.md
 ├── scripts/
 │   ├── deploy.sh  smoke.sh
 │   ├── check-data-manifest.js    # real-data guard (npm run check:data)
