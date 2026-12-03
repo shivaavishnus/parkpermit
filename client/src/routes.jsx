@@ -1,5 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { AppLayout } from './components/AppLayout.jsx';
 import { RequireAuth } from './components/RequireAuth.jsx';
+import { CampusPage } from './pages/CampusPage.jsx';
 import { DashboardPage } from './pages/DashboardPage.jsx';
 import { DecisionsPage } from './pages/DecisionsPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
@@ -12,11 +14,14 @@ export function AppRoutes() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route element={<RequireAuth />}>
-        <Route path="/" element={<DashboardPage />} />
-        <Route path="/terms/:termId/upload" element={<UploadPage />} />
-        <Route path="/terms/:termId" element={<TermDashboardPage />} />
-        <Route path="/terms/:termId/lots/:lotId" element={<LotDetailPage />} />
-        <Route path="/terms/:termId/decisions" element={<DecisionsPage />} />
+        <Route element={<AppLayout />}>
+          <Route path="/" element={<DashboardPage />} />
+          <Route path="/terms/:termId/upload" element={<UploadPage />} />
+          <Route path="/terms/:termId" element={<TermDashboardPage />} />
+          <Route path="/terms/:termId/lots/:lotId" element={<LotDetailPage />} />
+          <Route path="/terms/:termId/decisions" element={<DecisionsPage />} />
+          <Route path="/terms/:termId/campus" element={<CampusPage />} />
+        </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
