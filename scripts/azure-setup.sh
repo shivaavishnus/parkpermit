@@ -9,6 +9,10 @@
 #   scripts/azure-setup.sh --yes                 # no confirmation prompt
 #   LOCATION=westeurope SKU=F1 scripts/azure-setup.sh
 #
+# Least access needed: Contributor plus Role Based Access Control Administrator (or User Access
+# Administrator) on the resource group, with Microsoft.Web and Microsoft.ManagedIdentity registered
+# in the subscription. An admin can pre-create the group (RESOURCE_GROUP=…) and grant just that.
+#
 # Re-running is safe: it updates the same resources and rotates the Azure database password and
 # the JWT secret (signed-in users sign in again). Needs: az, gh, atlas, jq, openssl, node.
 set -euo pipefail
@@ -26,6 +30,7 @@ for tool in az gh atlas jq openssl node; do
   command -v "$tool" >/dev/null || { echo "Missing $tool." >&2; exit 1; }
 done
 az account show >/dev/null 2>&1 || { echo "Run 'az login' first." >&2; exit 1; }
+export AZURE_DEFAULTS_GROUP="" # ignore any `az configure` default group
 atlas auth whoami >/dev/null 2>&1 || atlas auth login
 
 SUB_NAME="$(az account show --query name -o tsv)"
@@ -43,10 +48,16 @@ if [ "${1:-}" != "--yes" ]; then
   case "$ok" in y | Y | yes) ;; *) echo "Stopped."; exit 1 ;; esac
 fi
 
+# Subscription-level steps run only when needed, so a user with rights on a pre-created
+# resource group (no subscription-wide rights) can still run this script.
 for ns in Microsoft.Web Microsoft.ManagedIdentity; do
-  az provider register --namespace "$ns" --wait >/dev/null
+  if [ "$(az provider show --namespace "$ns" --query registrationState -o tsv)" != "Registered" ]; then
+    az provider register --namespace "$ns" --wait >/dev/null
+  fi
 done
-az group create --name "$RG" --location "$LOCATION" --tags app=parkpermit env=production -o none
+if [ "$(az group exists --name "$RG")" != "true" ]; then
+  az group create --name "$RG" --location "$LOCATION" --tags app=parkpermit env=production -o none
+fi
 
 # Atlas: a database user just for Azure (the AWS deployment keeps its own).
 PROJECT_ID="$(atlas projects list --output json |
