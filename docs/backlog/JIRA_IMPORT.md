@@ -2,13 +2,13 @@
 
 [Backlog](README.md)
 
-[`jira-import.csv`](jira-import.csv) holds the whole backlog as 113 issues:
+[`jira-import.csv`](jira-import.csv) holds the whole backlog as 114 issues:
 
 | Issue type | Count | Notes |
 | --- | ---: | --- |
 | Epic | 9 | E1–E9. Description lists the stories and points. |
-| Story | 26 | Story statement, acceptance criteria, UAT cases, story points (86 in total). |
-| Subtask | 78 | One per task file (`E1-S1-T1` …). |
+| Story | 26 | Story statement, acceptance criteria, UAT cases, story points (89 in total). |
+| Subtask | 79 | One per task file (`E1-S1-T1` …). |
 
 Hierarchy comes from `Issue Id` / `Parent Id`: subtask → story → epic. Jira has no level above
 Epic by default, so the four backlog features become labels.
@@ -17,7 +17,7 @@ Epic by default, so the four backlog features become labels.
 
 | CSV column | Map to Jira field | Values |
 | --- | --- | --- |
-| Issue Id | Issue Id | 1–113, used only to link rows during import |
+| Issue Id | Issue Id | 1–114, used only to link rows during import |
 | Parent Id | Parent Id | Issue Id of the epic (for stories) or story (for subtasks) |
 | Issue Type | Issue Type | `Epic`, `Story`, `Subtask` |
 | Summary | Summary | Keeps the backlog ID, e.g. `E3-S3 · Allocate general bays by rank and shift` |
@@ -41,7 +41,7 @@ Epic by default, so the four backlog features become labels.
      *To Do*, choose *Don't map* for Status.
 6. Run **Validate**, then **Begin import**. Keep the importer's log; it lists the created keys.
 
-Check after import: 9 epics, 26 stories with 86 story points in total, and every story showing its
+Check after import: 9 epics, 26 stories with 89 story points in total, and every story showing its
 epic as parent.
 
 ## Status in the file
@@ -56,7 +56,7 @@ The status was checked against `main` on 2026-12-03 and updated for the CI/CD wo
 | E7-S3 Audit term changes | In Progress | Moves and decisions are audited; upload, run, approve and finalize are not; no audit screen |
 | E8-S2 Automate UAT | In Progress | `npm run uat` runs in CI; PR result table (T3) not produced |
 | E9-S1 Gate changes with CI | In Progress | Full CI on every push is built and green (PR #42); branch protection (T3) is applied after it merges |
-| E9-S2 Deploy main to AWS (re-scoped in PR #42) | In Progress | Main-only deploy, infrastructure and release notes built; first AWS deploy needs the one-time AWS setup |
+| E9-S2 Deploy main to AWS | In Progress | Main-only deploy, infrastructure and release notes built; first AWS deploy needs the one-time AWS setup |
 
 ## Regenerate
 

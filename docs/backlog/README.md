@@ -13,8 +13,8 @@ features/<feature>/epics/<epic>/stories/<story>/tasks/<task>.md
 | [Term setup](features/01-term-setup/README.md) | E1, E2 | 5 | 16 |
 | [Allocation and review](features/02-allocation-and-review/README.md) | E3, E4 | 9 | 34 |
 | [Decisions and finalization](features/03-decisions-and-finalization/README.md) | E5, E6, E7 | 8 | 25 |
-| [Quality and delivery](features/04-quality-and-delivery/README.md) | E8, E9 | 4 | 11 |
-| **Total** | **9** | **26** | **86** |
+| [Quality and delivery](features/04-quality-and-delivery/README.md) | E8, E9 | 4 | 14 |
+| **Total** | **9** | **26** | **89** |
 
 To load this backlog into Jira, import [`jira-import.csv`](jira-import.csv). See [JIRA_IMPORT.md](JIRA_IMPORT.md); regenerate it with `npm run backlog:jira`.
 To mirror it to GitHub issues and the project board, see [GITHUB_PROJECT.md](GITHUB_PROJECT.md) (`npm run backlog:github`).

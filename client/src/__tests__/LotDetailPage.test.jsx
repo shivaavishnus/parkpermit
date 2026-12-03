@@ -76,8 +76,12 @@ describe('LotDetailPage (E4-S2, E4-S3, E4-S4)', () => {
     renderLotDetail();
 
     expect(await screen.findByRole('heading', { name: 'Library Lot' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Early (05:00–13:00): 13 of 13 bays, 100%')).toBeInTheDocument();
-    expect(screen.getByLabelText('Night (21:00–05:00): 1 of 13 bays, 8%')).toBeInTheDocument();
+    expect(
+      screen.getByLabelText('Early (05:00–13:00): 13 of 13 bays, 100%, near capacity'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByLabelText('Night (21:00–05:00): 1 of 13 bays, 8%, within capacity'),
+    ).toBeInTheDocument();
   });
 
   it('shows the accessibility panel with per-pool counts and the term-wide confirmation state', async () => {

@@ -5,6 +5,10 @@ description: Design, build or review ParkPermit's admin UI (React + Vite) — sc
 
 # UI / UX for ParkPermit
 
+The full design spec (screens, tokens with measured contrast, components, 3D campus view) is
+`docs/UI_DESIGN.md`. For deeper work use the `design-system`, `occupancy-dataviz`,
+`motion-design`, `3d-campus-view`, `v0-to-vite`, `e2e-a11y-testing` and `frontend-performance` skills.
+
 One user: the **parking administrator**. They know the lots and rules, work at a desktop, and are
 accountable for every permit. The UI must make a proposal **easy to check, easy to change and easy
 to explain**. It is a work tool: dense and calm, not a marketing page.

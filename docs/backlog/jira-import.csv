@@ -494,9 +494,9 @@ Story: E8-S2 · Automate the seven UAT cases",,,Done,parkpermit,feature-quality-
 Story: E8-S2 · Automate the seven UAT cases",,,To Do,parkpermit,feature-quality-and-delivery,E8,,,,
 105,,Epic,E9 · CI/CD,"Quality and delivery: Verify the MVP with synthetic data and deliver reviewed builds.
 
-*Stories:* 2 · *Story points:* 5
+*Stories:* 2 · *Story points:* 8
 * E9-S1 · Gate changes with CI (3 SP)
-* E9-S2 · Deploy staging and tagged releases (2 SP)
+* E9-S2 · Deploy main to AWS (5 SP)
 
 Source: docs/backlog/features/04-quality-and-delivery/epics/E9-ci-cd/README.md",,E9 · CI/CD,In Progress,parkpermit,feature-quality-and-delivery,E9,,,,
 106,105,Story,E9-S1 · Gate changes with CI,"As the team, every PR is linted, tested and built.
@@ -517,20 +517,26 @@ Story: E9-S1 · Gate changes with CI",,,Done,parkpermit,feature-quality-and-deli
 109,106,Subtask,E9-S1-T3 · Require passing checks on main,"Configure branch protection so a pull request with failing required checks cannot merge.
 
 Story: E9-S1 · Gate changes with CI",,,To Do,parkpermit,feature-quality-and-delivery,E9,,,,
-110,105,Story,E9-S2 · Deploy staging and tagged releases,"As the team, main deploys to staging automatically.
+110,105,Story,E9-S2 · Deploy main to AWS,"As the team, every green push to `main` deploys to AWS and is published with release notes, and nothing else can deploy.
 
 h3. Acceptance criteria
-* Merge to `main` deploys client and server to staging.
-* Tagged release deploys to production after manual approval.
+* A push to `main` deploys the client (S3 + CloudFront) and the API (API Gateway + Lambda) only after every CI check passes.
+* No other branch, tag or manual run can deploy: workflow guard, `production` environment restricted to `main`, and an AWS role that trusts only that environment.
+* After each deploy, smoke checks confirm `/api/health` returns 200 and the sign-in page loads.
+* Every push to `main` publishes a GitHub Release `vX.Y.Z` with notes generated from its commits; branch pushes get a notes preview.
+* No long-lived AWS keys in GitHub; app secrets live in AWS Secrets Manager.
 
 *UAT:* — · *Epic:* E9 · CI/CD
-Source: docs/backlog/features/04-quality-and-delivery/epics/E9-ci-cd/stories/E9-S2-deploy-staging-and-tagged-releases/README.md",2,,In Progress,parkpermit,feature-quality-and-delivery,E9,,,,
-111,110,Subtask,E9-S2-T1 · Deploy green main builds to staging,"Trigger the client and server staging deployment only after CI succeeds on main.
+Source: docs/backlog/features/04-quality-and-delivery/epics/E9-ci-cd/stories/E9-S2-deploy-main-to-aws/README.md",5,,In Progress,parkpermit,feature-quality-and-delivery,E9,,,,
+111,110,Subtask,E9-S2-T1 · Deploy green main builds to AWS,"After CI passes on `main`, upload the Lambda bundle, deploy `infra/app.yml` with CloudFormation, and publish the client build to S3 behind CloudFront.
 
-Story: E9-S2 · Deploy staging and tagged releases",,,In Progress,parkpermit,feature-quality-and-delivery,E9,,,,
-112,110,Subtask,E9-S2-T2 · Gate tagged production deploys,"Require manual environment approval for version-tagged production deploys and use the environment's configured secrets.
+Story: E9-S2 · Deploy main to AWS",,,In Progress,parkpermit,feature-quality-and-delivery,E9,,,,
+112,110,Subtask,E9-S2-T2 · Restrict deployment to main,"Guard the deploy workflow to `main`, limit the `production` environment to the `main` branch, and trust only that environment's OIDC tokens in the AWS deploy role.
 
-Story: E9-S2 · Deploy staging and tagged releases",,,Done,parkpermit,feature-quality-and-delivery,E9,,,,
-113,110,Subtask,E9-S2-T3 · Check deployed services,"Run smoke checks for the server health endpoint and the client login screen in both environments.
+Story: E9-S2 · Deploy main to AWS",,,Done,parkpermit,feature-quality-and-delivery,E9,,,,
+113,110,Subtask,E9-S2-T3 · Check deployed services,"After each deploy, smoke-check the API health endpoint and the sign-in page through CloudFront, and fail the run if either does not respond.
 
-Story: E9-S2 · Deploy staging and tagged releases",,,In Progress,parkpermit,feature-quality-and-delivery,E9,,,,
+Story: E9-S2 · Deploy main to AWS",,,In Progress,parkpermit,feature-quality-and-delivery,E9,,,,
+114,110,Subtask,E9-S2-T4 · Publish release notes for every push,"Generate notes from Conventional Commits on every push: a preview in the CI summary on branches, and a tagged GitHub Release after each successful `main` deploy.
+
+Story: E9-S2 · Deploy main to AWS",,,Done,parkpermit,feature-quality-and-delivery,E9,,,,

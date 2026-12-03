@@ -199,9 +199,12 @@ Errors use `{ error: { code, message, details? } }`. Codes are `VALIDATION`, `UN
 ## 8. Deployment
 ```mermaid
 flowchart LR
-  GH[GitHub main] -->|Actions| CI[lint · test · build]
-  CI -->|static dist| Static[Static host<br/>client]
-  CI -->|Docker image| Node[Node host<br/>server]
-  Node --> Atlas[(MongoDB Atlas)]
+  GH[GitHub main only] -->|Actions: CI then deploy| AWS
+  subgraph AWS
+    CF[CloudFront] -->|/| S3[(S3: React build)]
+    CF -->|/api/*| APIGW[API Gateway HTTP API] --> L[Lambda: Express API]
+    L --> SM[Secrets Manager]
+  end
+  L --> Atlas[(MongoDB Atlas)]
 ```
-Hosting targets (for example Vercel or Netlify for the client and Render or Fly for the server) are placeholders. See [CICD.md](CICD.md).
+The client and API share one CloudFront domain, so the session cookie needs no CORS. The API rejects requests that bypass CloudFront. Only `main` deploys; each deploy publishes release notes. Infrastructure is CloudFormation in `infra/`; see [CICD.md](CICD.md).

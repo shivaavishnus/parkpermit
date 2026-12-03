@@ -7,6 +7,10 @@ export const env = {
   adminEmail: process.env.ADMIN_EMAIL ?? '',
   adminPasswordHash: process.env.ADMIN_PASSWORD_HASH ?? '',
   clientOrigin: process.env.CLIENT_ORIGIN ?? 'http://localhost:5173',
+  /** Shared secret CloudFront sends as `X-Origin-Verify`; empty disables the check (local dev). */
+  originVerifySecret: process.env.ORIGIN_VERIFY_SECRET ?? '',
+  /** Express `trust proxy` hop count; 1 behind CloudFront so rate limits key on the viewer IP. */
+  trustProxy: Number(process.env.TRUST_PROXY ?? 0),
 };
 
 if (env.nodeEnv === 'production' && env.jwtSecret === 'change-me') {

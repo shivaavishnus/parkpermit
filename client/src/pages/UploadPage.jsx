@@ -2,7 +2,56 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ApiRequestError } from '../api/client.js';
 import { useRunAllocation, useUploadTerm } from '../api/terms.js';
+import { Icon } from '../components/Icon.jsx';
+import { PageHeader } from '../components/PageState.jsx';
 import { ValidationReport } from '../components/ValidationReport.jsx';
+
+const COLUMNS = {
+  applications:
+    'id, name, type, home_block, vehicle, shift, pref_1, pref_2, pref_3, accessibility_permit, active_on_campus',
+  lots: 'lot_id, name, block, car_total, car_accessible, car_visitor, car_reserved, bike_total, bike_accessible, bike_visitor, bike_reserved, dist_A…dist_E, past_peak_count',
+};
+
+function DropZone({ id, label, file, onFile, columns }) {
+  const [over, setOver] = useState(false);
+  return (
+    <div
+      className={`dropzone${over ? ' is-over' : ''}${file ? ' has-file' : ''}`}
+      onDragOver={(event) => {
+        event.preventDefault();
+        setOver(true);
+      }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(event) => {
+        event.preventDefault();
+        setOver(false);
+        const dropped = event.dataTransfer.files?.[0];
+        if (dropped) onFile(dropped);
+      }}
+    >
+      <span className="dropzone-icon" aria-hidden="true">
+        <Icon name="file" />
+      </span>
+      <label htmlFor={id} className="field-label">
+        {label}
+      </label>
+      <span className="field-hint">Drop the file here or choose it.</span>
+      <input
+        id={id}
+        type="file"
+        accept=".csv"
+        onChange={(event) => onFile(event.target.files[0] ?? null)}
+      />
+      {file && (
+        <span className="file-chosen">
+          <Icon name="check-circle" />
+          {file.name}
+        </span>
+      )}
+      <code>{columns}</code>
+    </div>
+  );
+}
 
 /** E2-S1-T3 and E2-S2-T3: select both CSVs, confirm a replacement, then review the report. */
 export function UploadPage() {
@@ -50,75 +99,134 @@ export function UploadPage() {
     runAllocation.mutate({ termId }, { onSuccess: (result) => setRunResult(result) });
   }
 
+  const step = runResult ? 3 : report ? 2 : 1;
+
   return (
     <main>
-      <h1>Upload term data</h1>
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label htmlFor="applications-file">Applications CSV</label>
-          <input
+      <PageHeader
+        eyebrow="Prepare the term"
+        title="Upload term data"
+        sub="Both files are required. Use synthetic data only (npm run gen:data)."
+      />
+
+      <ol className="stepper" aria-label="Progress">
+        {['Upload files', 'Review validation', 'Run allocation'].map((label, i) => (
+          <li
+            key={label}
+            className={i + 1 < step ? 'done' : undefined}
+            aria-current={i + 1 === step ? 'step' : undefined}
+          >
+            {label}
+          </li>
+        ))}
+      </ol>
+
+      <form className="card" onSubmit={handleSubmit}>
+        <div className="dropzones">
+          <DropZone
             id="applications-file"
-            type="file"
-            accept=".csv"
-            onChange={(event) => setApplications(event.target.files[0] ?? null)}
+            label="Applications CSV"
+            file={applications}
+            onFile={setApplications}
+            columns={COLUMNS.applications}
           />
-        </div>
-        <div>
-          <label htmlFor="lots-file">Lots CSV</label>
-          <input
+          <DropZone
             id="lots-file"
-            type="file"
-            accept=".csv"
-            onChange={(event) => setLots(event.target.files[0] ?? null)}
+            label="Lots CSV"
+            file={lots}
+            onFile={setLots}
+            columns={COLUMNS.lots}
           />
         </div>
 
-        {upload.isError && !confirming && <p role="alert">{upload.error.message}</p>}
+        {upload.isError && !confirming && (
+          <p role="alert" className="alert alert-error" style={{ marginTop: 'var(--space-4)' }}>
+            <Icon name="x-circle" />
+            <span>{upload.error.message}</span>
+          </p>
+        )}
 
-        <button type="submit" disabled={upload.isPending || !applications || !lots}>
-          {upload.isPending ? 'Uploading…' : 'Upload'}
-        </button>
+        <div className="form-actions">
+          <button
+            type="submit"
+            className="btn btn-primary"
+            disabled={upload.isPending || !applications || !lots}
+          >
+            <Icon name="upload" />
+            {upload.isPending ? 'Uploading…' : 'Upload'}
+          </button>
+          {(!applications || !lots) && (
+            <span className="field-hint">Choose both files to continue.</span>
+          )}
+        </div>
       </form>
 
       {confirming && (
-        <div role="alertdialog" aria-labelledby="confirm-replace-heading">
+        <div
+          role="alertdialog"
+          aria-labelledby="confirm-replace-heading"
+          className="card confirm-card section stack"
+        >
           <h2 id="confirm-replace-heading">Replace this term&rsquo;s data?</h2>
           <p>
             This term already has data. Replacing it clears the current proposal; the existing data
             and proposal stay as they are unless you confirm.
           </p>
-          <button type="button" onClick={() => submitUpload(true)} disabled={upload.isPending}>
-            Replace and clear proposal
-          </button>
-          <button type="button" onClick={handleCancelReplace}>
-            Cancel
-          </button>
+          <div className="form-actions" style={{ marginTop: 0 }}>
+            <button
+              type="button"
+              className="btn btn-danger"
+              onClick={() => submitUpload(true)}
+              disabled={upload.isPending}
+            >
+              Replace and clear proposal
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={handleCancelReplace}>
+              Cancel
+            </button>
+          </div>
         </div>
       )}
 
       {report && (
-        <>
+        <div className="section stack">
           <ValidationReport report={report} />
-          <button
-            type="button"
-            onClick={handleRunAllocation}
-            disabled={!report.canAllocate || runAllocation.isPending}
-          >
-            {runAllocation.isPending ? 'Running…' : 'Run allocation'}
-          </button>
-          {runAllocation.isError && <p role="alert">{runAllocation.error.message}</p>}
-        </>
+          <div className="form-actions" style={{ marginTop: 0 }}>
+            <button
+              type="button"
+              className="btn btn-primary btn-lg"
+              onClick={handleRunAllocation}
+              disabled={!report.canAllocate || runAllocation.isPending}
+            >
+              {runAllocation.isPending ? 'Running…' : 'Run allocation'}
+            </button>
+            {runAllocation.isError && (
+              <p role="alert" className="alert alert-error">
+                <Icon name="x-circle" />
+                <span>{runAllocation.error.message}</span>
+              </p>
+            )}
+          </div>
+        </div>
       )}
 
       {runResult && (
-        <section aria-labelledby="run-result-heading">
-          <h2 id="run-result-heading">Allocation run</h2>
+        <section aria-labelledby="run-result-heading" className="card section stack">
+          <h2 id="run-result-heading" className="card-title">
+            <Icon name="check-circle" />
+            Allocation run
+          </h2>
           <p>
             {runResult.summary.placed} placed &middot; {runResult.summary.suggested} suggested
             &middot; {runResult.summary.unplaced} unplaced &middot;{' '}
             {runResult.summary.openDecisions} open decisions.
           </p>
-          <Link to={`/terms/${termId}`}>View dashboard</Link>
+          <div>
+            <Link className="btn btn-primary" to={`/terms/${termId}`}>
+              View dashboard
+              <Icon name="arrow-right" />
+            </Link>
+          </div>
         </section>
       )}
     </main>

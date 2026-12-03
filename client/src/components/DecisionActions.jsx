@@ -1,12 +1,13 @@
 import { useRef, useState } from 'react';
 import { useResolveDecision } from '../api/decisions.js';
+import { Icon } from './Icon.jsx';
 import { MoveDialog } from './MoveDialog.jsx';
 
-const ACTION_LABELS = {
-  accept_suggestion: 'Accept suggestion',
-  waitlist: 'Keep unplaced (waitlist)',
-  confirm_exclusion: 'Confirm exclusion',
-  reinstate: 'Reinstate',
+const ACTIONS = {
+  accept_suggestion: { label: 'Accept suggestion', hint: 'Place in the proposed lot.' },
+  waitlist: { label: 'Keep unplaced (waitlist)', hint: 'Hold for a later term or vacancy.' },
+  confirm_exclusion: { label: 'Confirm exclusion', hint: 'No permit this term.' },
+  reinstate: { label: 'Reinstate', hint: 'Treat as active and allocate.' },
 };
 
 function availableActions(status) {
@@ -16,9 +17,8 @@ function availableActions(status) {
 }
 
 /**
- * E5-S2: resolve one open decision with a required note. Moving an applicant (also listed as
- * a decision action in APP_FLOW.md) opens the shared E6 Move dialog instead of this form, since
- * it needs the live before/after preview — see DECISIONS.md checkpoint 6.
+ * E5-S2: resolve one open decision with a required note. Moving an applicant opens the shared
+ * E6 move sheet instead, since it needs the live before/after preview (DECISIONS.md checkpoint 6).
  */
 export function DecisionActions({ termId, item }) {
   const actions = availableActions(item.status);
@@ -41,42 +41,57 @@ export function DecisionActions({ termId, item }) {
   const canSubmit = note.trim().length > 0 && !resolve.isPending;
 
   return (
-    <>
+    <div className="decision-actions">
       <form onSubmit={handleSubmit} aria-label={`Resolve decision for ${item.appId}`}>
-        <div>
+        <div className="field">
           <label htmlFor={`action-${item.appId}`}>Action</label>
           <select
             id={`action-${item.appId}`}
+            className="select"
             value={action}
             onChange={(event) => setAction(event.target.value)}
+            aria-describedby={`action-hint-${item.appId}`}
           >
             {actions.map((value) => (
               <option key={value} value={value}>
-                {ACTION_LABELS[value]}
+                {ACTIONS[value].label}
               </option>
             ))}
           </select>
+          <span id={`action-hint-${item.appId}`} className="field-hint">
+            {ACTIONS[action].hint}
+          </span>
         </div>
 
-        <div>
+        <div className="field">
           <label htmlFor={`note-${item.appId}`}>Note</label>
           <textarea
             id={`note-${item.appId}`}
+            className="textarea"
             value={note}
             onChange={(event) => setNote(event.target.value)}
+            placeholder="Why — recorded in the audit log"
             required
           />
         </div>
 
-        {resolve.isError && <p role="alert">{resolve.error.message}</p>}
+        {resolve.isError && (
+          <p role="alert" className="alert alert-error">
+            <Icon name="x-circle" />
+            <span>{resolve.error.message}</span>
+          </p>
+        )}
 
-        <button type="submit" disabled={!canSubmit}>
-          {resolve.isPending ? 'Saving…' : ACTION_LABELS[action]}
+        <button type="submit" className="btn btn-primary" disabled={!canSubmit}>
+          {resolve.isPending ? 'Saving…' : ACTIONS[action].label}
         </button>
       </form>
 
-      <button type="button" onClick={openMove}>
-        Move {item.appId}
+      <p className="divider-text">or</p>
+
+      <button type="button" className="btn btn-secondary" onClick={openMove}>
+        <Icon name="arrow-right" />
+        {`Move ${item.appId}`}
       </button>
 
       {showMove && (
@@ -87,6 +102,6 @@ export function DecisionActions({ termId, item }) {
           onClose={() => setShowMove(false)}
         />
       )}
-    </>
+    </div>
   );
 }

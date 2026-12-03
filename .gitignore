@@ -6,3 +6,4 @@ coverage/
 !.env.example
 *.real.csv
 .DS_Store
+build/

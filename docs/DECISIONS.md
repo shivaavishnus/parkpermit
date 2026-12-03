@@ -209,3 +209,66 @@ This is a log, not a design doc: a decision that changes a PRD/ARCHITECTURE rule
 **Open questions:** none.
 
 ---
+
+---
+
+## 2026-12-03 — UI design direction, v0 prompts and front-end skills
+
+**Status:** proposed (docs only; no client code changed)
+
+**Scope:** `docs/UI_DESIGN.md`, `docs/V0_PROMPTS.md`, `.claude/skills/{v0-to-vite,design-system,occupancy-dataviz,motion-design,3d-campus-view,e2e-a11y-testing,frontend-performance}`, `docs/SKILLS.md`, `docs/PROJECT_STRUCTURE.md`, `CLAUDE.md`.
+
+**Context:** the client (checkpoints 3b–6) is functionally complete through E6 but essentially unstyled. The team wants a polished UI generated with Vercel v0, plus skills for advanced front-end work, including a 3D view.
+
+**Decided (to confirm before implementation):**
+- Palette from the brief, adjusted for WCAG AA: brief teal `#14877f` (4.37:1) and coral `#e4572e` (3.68:1) fail text contrast on white, so text and buttons use `#0f6e67` and `#b8401c`; coral stays decorative. All ratios are recorded in UI_DESIGN §6.
+- Adopt Tailwind CSS + shadcn/ui (Radix) + lucide-react + framer-motion in `client/`, so v0 output ports with little rework. React 18 + Vite + React Router + TanStack Query stay.
+- The 3D campus view (three.js via `@react-three/fiber@8`/`drei@9`, the React 18 lines) is an optional, lazy-loaded enhancement that visualises shift sharing. It is never the only view: HTML overlay, table toggle and 2D fallback are required.
+- Keep existing component names and tests; restyle rather than replace.
+
+**Open questions:** confirm the Tailwind/shadcn adoption and whether the 3D campus view is in MVP scope or a stretch goal after E7.
+
+---
+
+## 2026-12-03 — UI redesign of the client
+
+**Status:** done (branch `feat/ui-redesign`)
+
+**Scope:** `client/src/{styles,lib,components,pages,api/terms.js,routes.jsx,App.jsx}`, `client/src/__tests__/*`, `docs/UI_DESIGN.md`, `docs/screenshots/`.
+
+**Context:** implements `docs/UI_DESIGN.md` across every built screen (E1–E6), replacing the unstyled client.
+
+**Decided:**
+- Plain CSS with design tokens instead of Tailwind/shadcn, and inline SVG icons instead of an icon package: no new dependencies, initial JS 84 kB gzipped. This supersedes the "adopt Tailwind + shadcn" proposal above for the hand-built UI; it is still the route if v0 output is ported.
+- A signed-in layout route (`AppLayout`) wraps every page except sign-in; pages stay testable on their own.
+- Per-window status tone uses `RISK_THRESHOLD = 0.9` in `client/src/lib/status.js`, mirroring server config for display only; pool and lot status come from the API's `risk`/`over` flags.
+- Campus view built as a 2D SVG map with an accessible lot list and table; WebGL 3D stays a stretch goal.
+- `useRunAllocation`/`useUploadTerm` now invalidate cached term data so the sidebar and pages refresh after a run.
+- Three test expectations changed deliberately: the accessibility badge no longer embeds "✓" in its text (icon is separate), and shift-meter labels now end with the status word (e.g. "…, near capacity").
+
+**Verified:** 45 client tests (14 new: status helpers, campus mapping and controls, app shell), 218 server tests, 12 UAT, lint and build pass. Full flow driven in Chrome (sign in → upload UAT CSVs → run → overview → lot → move preview → decisions → campus) in light and dark; screenshots in `docs/screenshots/`.
+
+**Open questions:** none new; E7 (approve, finalize, export, audit screen) is next.
+
+---
+
+## 2026-12-03 — E9 · CI/CD with AWS deployment from main, and release notes
+
+**Status:** built; first AWS deploy waits for the one-time AWS setup (docs/CICD.md §5)
+
+**Scope:** `.github/workflows/{ci,deploy}.yml`, `infra/{bootstrap,app}.yml`, `server/src/{lambda.js,middleware/originVerify.js,app.js,config/env.js}`, `client/src/api/client.js`, `scripts/{build-lambda,smoke-lambda,release-notes,setup-github.sh}`, `scripts/lib/release-notes.js`, skills `ci-pipeline`, `deploy-aws`, `release-notes`, docs.
+
+**Decided:**
+- **Only `main` deploys**, enforced three times: workflow trigger + guard job, GitHub environment `production` limited to `main` (configured), and an AWS OIDC role that trusts only that environment. This replaces the PRD's staging-on-main / production-on-tag flow; E9-S2 re-scoped and re-estimated 2 → 5 SP (total 86 → 89).
+- **AWS shape:** CloudFront (S3 site via OAC, SPA rewrite function) with `/api/*` to an API Gateway HTTP API and the Express app on Lambda (Node 22, arm64); MongoDB Atlas; Secrets Manager. One domain keeps the `SameSite=Strict` session cookie working without CORS. A CloudFront-only `X-Origin-Verify` header blocks direct API calls. CloudFormation (no extra tooling), linted with cfn-lint.
+- **Lambda bundle** with esbuild (already a Vite dependency), smoke-tested in CI with API Gateway v2 events against in-memory Mongo and the UAT fixture. That test found that serverless-http v4 leaves `Set-Cookie` in headers with an empty v2 `cookies` array, which would have broken sign-in on AWS; `lambda.js` now moves it explicitly.
+- **Release notes on every push:** preview in each branch run's summary; on `main`, a `vX.Y.Z` GitHub Release after a successful (or not-yet-configured) deploy. Generated from Conventional Commits; semver bump rules in `scripts/lib/release-notes.js`.
+- **Node 22** for CI, Lambda and `.nvmrc` (Node 20 reached end of life in April 2026).
+- Branch protection is scripted (`scripts/setup-github.sh protect`) but applied only after `ci.yml` is on `main`, so open PRs are not blocked by check names they cannot produce.
+
+**Verified locally:** lint; 226 server, 45 client (after the UI redesign merged), 14 script and 12 UAT tests; client build; Lambda bundle smoke test 10/10; cfn-lint clean on both templates; workflow YAML parses; history scanned for common secret patterns.
+
+**Verified on GitHub Actions:** all six CI jobs green on the PR branch, including gitleaks (no leaks) and the Lambda smoke test.
+
+**Not yet verified:** a real AWS deploy; it needs the one-time setup (`scripts/atlas-setup.sh`, `scripts/aws-setup.sh`), which the owner runs with their own credentials.
+

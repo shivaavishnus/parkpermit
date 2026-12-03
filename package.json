@@ -7,7 +7,7 @@
     "server"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "scripts": {
     "dev": "concurrently -n server,client \"npm run dev -w server\" \"npm run dev -w client\"",
@@ -18,7 +18,11 @@
     "gen:data": "node data/generator/generate.js",
     "check:data": "node scripts/check-data-manifest.js",
     "backlog:jira": "node scripts/export-jira-backlog.js",
-    "backlog:github": "node scripts/sync-github-backlog.js"
+    "backlog:github": "node scripts/sync-github-backlog.js",
+    "build:lambda": "node scripts/build-lambda.js",
+    "smoke:lambda": "node scripts/smoke-lambda.js",
+    "release-notes": "node scripts/release-notes.js",
+    "test:scripts": "vitest run --dir scripts"
   },
   "devDependencies": {
     "@eslint/js": "^9.14.0",
