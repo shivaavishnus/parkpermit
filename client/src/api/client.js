@@ -12,7 +12,8 @@ export class ApiRequestError extends Error {
 }
 
 async function request(path, { method = 'GET', body, query } = {}) {
-  const url = new URL(`${API_URL}${path}`);
+  // API_URL may be absolute (local dev) or relative, e.g. '/api' when served behind CloudFront.
+  const url = new URL(`${API_URL}${path}`, window.location.origin);
   for (const [key, value] of Object.entries(query ?? {})) {
     if (value !== undefined && value !== null && value !== '') url.searchParams.set(key, value);
   }

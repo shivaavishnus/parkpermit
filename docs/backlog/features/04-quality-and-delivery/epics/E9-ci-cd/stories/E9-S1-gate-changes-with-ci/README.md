@@ -1,6 +1,6 @@
 # E9-S1 · Gate changes with CI
 
-[E9 · CI/CD](../../README.md) · [PRD epic](../../../../../../../PRD.md#e9--cicd-5-sp)
+[E9 · CI/CD](../../README.md) · [PRD epic](../../../../../../../PRD.md#e9--cicd-8-sp)
 
 As the team, every PR is linted, tested and built.
 

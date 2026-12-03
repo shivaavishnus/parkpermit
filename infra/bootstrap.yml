@@ -1,0 +1,228 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  ParkPermit one-time bootstrap (run by an AWS admin, not by CI): GitHub OIDC trust, the
+  deploy role GitHub Actions assumes from the protected "production" environment, the
+  CloudFormation execution role, the Lambda artifact bucket and the app secrets.
+  See docs/CICD.md "One-time AWS setup".
+
+Parameters:
+  AppName:
+    Type: String
+    Default: parkpermit
+    AllowedPattern: '[a-z][a-z0-9-]*'
+  EnvironmentName:
+    Type: String
+    Default: production
+    AllowedPattern: '[a-z][a-z0-9-]*'
+  GitHubOwner:
+    Type: String
+    Default: shivaavishnus
+  GitHubRepo:
+    Type: String
+    Default: parkpermit
+  CreateOidcProvider:
+    Type: String
+    Default: 'true'
+    AllowedValues: ['true', 'false']
+    Description: Set to false if this AWS account already has the GitHub OIDC provider.
+
+Conditions:
+  MakeOidc: !Equals [!Ref CreateOidcProvider, 'true']
+
+Resources:
+  GitHubOidcProvider:
+    Type: AWS::IAM::OIDCProvider
+    Condition: MakeOidc
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+
+  ArtifactBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub '${AppName}-${EnvironmentName}-artifacts-${AWS::AccountId}'
+      VersioningConfiguration: { Status: Enabled }
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules: [{ ObjectOwnership: BucketOwnerEnforced }]
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-old-bundles
+            Status: Enabled
+            ExpirationInDays: 90
+            NoncurrentVersionExpiration: { NoncurrentDays: 30 }
+
+  # App secret: admin fills MONGODB_URI and ADMIN_PASSWORD_HASH after creation; JWT_SECRET is generated.
+  AppSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: !Sub '${AppName}/${EnvironmentName}/app'
+      Description: ParkPermit API settings (MongoDB URI, JWT secret, admin account).
+      GenerateSecretString:
+        SecretStringTemplate: '{"MONGODB_URI":"REPLACE_ME","ADMIN_EMAIL":"admin@parkpermit.test","ADMIN_PASSWORD_HASH":"REPLACE_ME"}'
+        GenerateStringKey: JWT_SECRET
+        PasswordLength: 64
+        ExcludePunctuation: true
+
+  # Shared secret CloudFront adds as X-Origin-Verify; the API rejects requests without it.
+  OriginSecret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Name: !Sub '${AppName}/${EnvironmentName}/origin'
+      Description: Header value CloudFront sends to the API origin.
+      GenerateSecretString:
+        SecretStringTemplate: '{}'
+        GenerateStringKey: ORIGIN_VERIFY_SECRET
+        PasswordLength: 48
+        ExcludePunctuation: true
+
+  # CloudFormation uses this role to create the app stack's resources; CI can only pass it.
+  CfnExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub '${AppName}-${EnvironmentName}-cfn-exec'
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: cloudformation.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: app-stack
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: SiteBuckets
+                Effect: Allow
+                Action: s3:*
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:s3:::${AppName}-${EnvironmentName}-*'
+                  - !Sub 'arn:${AWS::Partition}:s3:::${AppName}-${EnvironmentName}-*/*'
+              - Sid: ReadLambdaBundles
+                Effect: Allow
+                Action: [s3:GetObject, s3:GetObjectVersion]
+                Resource: !Sub '${ArtifactBucket.Arn}/*'
+              - Sid: ApiFunction
+                Effect: Allow
+                Action: lambda:*
+                Resource: !Sub 'arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${AppName}-${EnvironmentName}-*'
+              - Sid: HttpApi
+                Effect: Allow
+                Action: apigateway:*
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:apigateway:${AWS::Region}::/apis'
+                  - !Sub 'arn:${AWS::Partition}:apigateway:${AWS::Region}::/apis/*'
+                  - !Sub 'arn:${AWS::Partition}:apigateway:${AWS::Region}::/tags/*'
+              - Sid: Cdn
+                Effect: Allow
+                Action: cloudfront:*
+                Resource: '*'
+              - Sid: Logs
+                Effect: Allow
+                Action: logs:*
+                Resource: !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${AppName}-${EnvironmentName}-*'
+              - Sid: LambdaRole
+                Effect: Allow
+                Action:
+                  - iam:CreateRole
+                  - iam:DeleteRole
+                  - iam:GetRole
+                  - iam:UpdateRole
+                  - iam:TagRole
+                  - iam:UntagRole
+                  - iam:PutRolePolicy
+                  - iam:DeleteRolePolicy
+                  - iam:GetRolePolicy
+                  - iam:AttachRolePolicy
+                  - iam:DetachRolePolicy
+                  - iam:UpdateAssumeRolePolicy
+                  - iam:PassRole
+                Resource: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:role/${AppName}-${EnvironmentName}-*'
+              - Sid: ResolveSecrets
+                Effect: Allow
+                Action: [secretsmanager:GetSecretValue, secretsmanager:DescribeSecret]
+                Resource: [!Ref AppSecret, !Ref OriginSecret]
+
+  # GitHub Actions assumes this role only from the "production" environment, which the repo
+  # restricts to the main branch (scripts/setup-github.sh). Nothing else can deploy.
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub '${AppName}-${EnvironmentName}-github-deploy'
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !If
+                - MakeOidc
+                - !Ref GitHubOidcProvider
+                - !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:oidc-provider/token.actions.githubusercontent.com'
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Sub 'repo:${GitHubOwner}/${GitHubRepo}:environment:${EnvironmentName}'
+      Policies:
+        - PolicyName: deploy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: AppStack
+                Effect: Allow
+                Action:
+                  - cloudformation:CreateChangeSet
+                  - cloudformation:DescribeChangeSet
+                  - cloudformation:ExecuteChangeSet
+                  - cloudformation:DeleteChangeSet
+                  - cloudformation:DescribeStacks
+                  - cloudformation:DescribeStackEvents
+                  - cloudformation:GetTemplateSummary
+                Resource: !Sub 'arn:${AWS::Partition}:cloudformation:${AWS::Region}:${AWS::AccountId}:stack/${AppName}-${EnvironmentName}/*'
+              - Sid: ValidateTemplate
+                Effect: Allow
+                Action: cloudformation:ValidateTemplate
+                Resource: '*'
+              - Sid: PassExecutionRole
+                Effect: Allow
+                Action: iam:PassRole
+                Resource: !GetAtt CfnExecutionRole.Arn
+              - Sid: UploadBundles
+                Effect: Allow
+                Action: [s3:PutObject, s3:GetObject, s3:ListBucket]
+                Resource: [!GetAtt ArtifactBucket.Arn, !Sub '${ArtifactBucket.Arn}/*']
+              - Sid: PublishSite
+                Effect: Allow
+                Action: [s3:PutObject, s3:GetObject, s3:DeleteObject, s3:ListBucket]
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:s3:::${AppName}-${EnvironmentName}-site*'
+                  - !Sub 'arn:${AWS::Partition}:s3:::${AppName}-${EnvironmentName}-site*/*'
+              - Sid: InvalidateCdn
+                Effect: Allow
+                Action: [cloudfront:CreateInvalidation, cloudfront:GetInvalidation]
+                Resource: !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/*'
+
+Outputs:
+  DeployRoleArn:
+    Description: GitHub variable AWS_DEPLOY_ROLE_ARN
+    Value: !GetAtt DeployRole.Arn
+  CfnExecutionRoleArn:
+    Description: GitHub variable AWS_CFN_EXEC_ROLE_ARN
+    Value: !GetAtt CfnExecutionRole.Arn
+  ArtifactBucketName:
+    Description: GitHub variable AWS_ARTIFACT_BUCKET
+    Value: !Ref ArtifactBucket
+  AppSecretArn:
+    Description: GitHub variable AWS_APP_SECRET_ARN (fill MONGODB_URI and ADMIN_PASSWORD_HASH)
+    Value: !Ref AppSecret
+  OriginSecretArn:
+    Description: GitHub variable AWS_ORIGIN_SECRET_ARN
+    Value: !Ref OriginSecret

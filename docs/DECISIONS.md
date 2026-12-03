@@ -250,3 +250,25 @@ This is a log, not a design doc: a decision that changes a PRD/ARCHITECTURE rule
 
 **Open questions:** none new; E7 (approve, finalize, export, audit screen) is next.
 
+---
+
+## 2026-12-03 — E9 · CI/CD with AWS deployment from main, and release notes
+
+**Status:** built; first AWS deploy waits for the one-time AWS setup (docs/CICD.md §5)
+
+**Scope:** `.github/workflows/{ci,deploy}.yml`, `infra/{bootstrap,app}.yml`, `server/src/{lambda.js,middleware/originVerify.js,app.js,config/env.js}`, `client/src/api/client.js`, `scripts/{build-lambda,smoke-lambda,release-notes,setup-github.sh}`, `scripts/lib/release-notes.js`, skills `ci-pipeline`, `deploy-aws`, `release-notes`, docs.
+
+**Decided:**
+- **Only `main` deploys**, enforced three times: workflow trigger + guard job, GitHub environment `production` limited to `main` (configured), and an AWS OIDC role that trusts only that environment. This replaces the PRD's staging-on-main / production-on-tag flow; E9-S2 re-scoped and re-estimated 2 → 5 SP (total 86 → 89).
+- **AWS shape:** CloudFront (S3 site via OAC, SPA rewrite function) with `/api/*` to an API Gateway HTTP API and the Express app on Lambda (Node 22, arm64); MongoDB Atlas; Secrets Manager. One domain keeps the `SameSite=Strict` session cookie working without CORS. A CloudFront-only `X-Origin-Verify` header blocks direct API calls. CloudFormation (no extra tooling), linted with cfn-lint.
+- **Lambda bundle** with esbuild (already a Vite dependency), smoke-tested in CI with API Gateway v2 events against in-memory Mongo and the UAT fixture. That test found that serverless-http v4 leaves `Set-Cookie` in headers with an empty v2 `cookies` array, which would have broken sign-in on AWS; `lambda.js` now moves it explicitly.
+- **Release notes on every push:** preview in each branch run's summary; on `main`, a `vX.Y.Z` GitHub Release after a successful (or not-yet-configured) deploy. Generated from Conventional Commits; semver bump rules in `scripts/lib/release-notes.js`.
+- **Node 22** for CI, Lambda and `.nvmrc` (Node 20 reached end of life in April 2026).
+- Branch protection is scripted (`scripts/setup-github.sh protect`) but applied only after `ci.yml` is on `main`, so open PRs are not blocked by check names they cannot produce.
+
+**Verified locally:** lint; 226 server, 45 client (after the UI redesign merged), 14 script and 12 UAT tests; client build; Lambda bundle smoke test 10/10; cfn-lint clean on both templates; workflow YAML parses; history scanned for common secret patterns.
+
+**Verified on GitHub Actions:** all six CI jobs green on the PR branch, including gitleaks (no leaks) and the Lambda smoke test.
+
+**Not yet verified:** a real AWS deploy; it needs the one-time setup (`scripts/atlas-setup.sh`, `scripts/aws-setup.sh`), which the owner runs with their own credentials.
+

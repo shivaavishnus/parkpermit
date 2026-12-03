@@ -41,6 +41,15 @@ These apply [UI_DESIGN.md](UI_DESIGN.md). Screens are generated with the prompts
 | [`e2e-a11y-testing`](../.claude/skills/e2e-a11y-testing/SKILL.md) | Playwright end-to-end flow, keyboard-only runs, axe scans, visual baselines | Zero axe violations without disabling rules; synthetic fixtures only |
 | [`frontend-performance`](../.claude/skills/frontend-performance/SKILL.md) | Bundle budgets, code-splitting, preview latency, Lighthouse | Measure before and after; preview < 500 ms; 3D lazy-loaded |
 
+### Delivery skills (CI/CD, AWS, releases)
+See [CICD.md](CICD.md).
+
+| Skill | Use it when | Main guardrail |
+|---|---|---|
+| [`ci-pipeline`](../.claude/skills/ci-pipeline/SKILL.md) | A check fails, adding or renaming a check, branch protection | Never weaken a check to get green; CI jobs never get AWS access |
+| [`deploy-aws`](../.claude/skills/deploy-aws/SKILL.md) | AWS setup, deploys, infrastructure, secrets, rollback | Only `main` deploys (workflow, environment and IAM locks); no laptop deploys or long-lived keys |
+| [`release-notes`](../.claude/skills/release-notes/SKILL.md) | Release notes, versions, fixing a published release | Releases come only from `deploy.yml`; never hand-made `v*` tags |
+
 `review-code` is named so that it does not shadow Claude Code's built-in `/code-review`. Use both: the built-in one hunts generic bugs, and this one checks ParkPermit's rules.
 
 ### Helper scripts used by the skills
