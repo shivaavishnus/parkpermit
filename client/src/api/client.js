@@ -19,26 +19,56 @@ async function request(path, { method = 'GET', body, query } = {}) {
   }
 
   const isFormData = body instanceof FormData;
-  const res = await fetch(url, {
-    method,
-    credentials: 'include',
-    headers: isFormData ? undefined : { 'Content-Type': 'application/json' },
-    body: isFormData ? body : body !== undefined ? JSON.stringify(body) : undefined,
-  });
+  let res;
+  try {
+    res = await fetch(url, {
+      method,
+      credentials: 'include',
+      headers: isFormData ? undefined : { 'Content-Type': 'application/json' },
+      body: isFormData ? body : body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw new ApiRequestError(0, 'NETWORK', NETWORK_MESSAGE);
+  }
 
   const text = await res.text();
-  const data = text ? JSON.parse(text) : null;
+  const data = parseJson(text);
 
   if (!res.ok) {
     const err = data?.error ?? {};
     throw new ApiRequestError(
       res.status,
-      err.code ?? 'INTERNAL',
-      err.message ?? 'Something went wrong. Try again.',
+      err.code ?? (res.status === 403 && !text ? 'BLOCKED' : 'INTERNAL'),
+      err.message ?? fallbackMessage(res.status, Boolean(text)),
       err.details,
     );
   }
   return data;
+}
+
+const NETWORK_MESSAGE = "Can't reach the ParkPermit server. Check your connection and try again.";
+
+/** Error pages from proxies (HTML, empty bodies) are not JSON; never let parsing hide the status. */
+function parseJson(text) {
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A message for errors that did not come from the API itself. An empty 403 is what a network
+ * access rule in front of the API returns (for example an organisation IP allowlist on
+ * CloudFront), so say that instead of a generic failure.
+ */
+export function fallbackMessage(status, hasBody) {
+  if (status === 403 && !hasBody) {
+    return "The ParkPermit API can't be reached from this network: an access rule blocked the request. Try from your organisation's network or VPN, or contact your administrator.";
+  }
+  if (status >= 500) return `The server had a problem (HTTP ${status}). Try again in a moment.`;
+  return `Something went wrong (HTTP ${status}). Try again.`;
 }
 
 export const apiGet = (path, query) => request(path, { query });
