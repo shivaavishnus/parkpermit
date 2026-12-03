@@ -272,3 +272,18 @@ This is a log, not a design doc: a decision that changes a PRD/ARCHITECTURE rule
 
 **Not yet verified:** a real AWS deploy; it needs the one-time setup (`scripts/atlas-setup.sh`, `scripts/aws-setup.sh`), which the owner runs with their own credentials.
 
+---
+
+## 2026-12-04 — Azure as a deployment target
+
+**Status:** built; first Azure deploy waits for `az login` + `scripts/azure-setup.sh`
+
+**Context:** the AWS deployment (account 877969058937) works, but an organisation Cloud Custodian enforcer attaches an IP-allowlist CloudFront Function to `/api/*`, so the API answers 403 outside allowlisted networks and the pipeline's live smoke test cannot pass. AWS is kept as is (not removed); Azure added as an alternative target.
+
+**Decided:**
+- One Linux App Service (Node 22) serves the API and the React build from one origin (`serveClient` middleware, off unless `CLIENT_DIR` is set), bundled with esbuild (`npm run build:azure`), smoke-tested in CI (`npm run smoke:azure`).
+- `DEPLOY_TARGET` repository variable chooses the cloud; the release notes record which one deployed.
+- GitHub OIDC to a user-assigned managed identity with federated credentials for both subject formats (classic and immutable), Website Contributor on the web app only; basic-auth publishing and FTP disabled.
+- MongoDB Atlas reused with a separate `parkpermit-azure` database user; the connection string goes straight into App Service settings.
+- Login rate limiting keys on the client IP without its port, because App Service's front end includes the port in `X-Forwarded-For` (otherwise every request would get its own counter).
+

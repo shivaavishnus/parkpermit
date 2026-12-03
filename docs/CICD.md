@@ -119,6 +119,26 @@ would need VPC networking and a NAT gateway) and costs far more than this MVP ne
 connections from any IP because Lambda has no fixed outbound address; the app user is limited to
 the `parkpermit` database and has a 48-character random password.
 
+## 5b. Azure deployment (alternative target)
+
+Set the repository variable `DEPLOY_TARGET=azure` and main deploys to Azure instead of AWS
+(the AWS job is skipped). Same locks: guard job, `production` environment (main only), and a
+managed identity whose federated credentials trust only this repository's `production`
+environment.
+
+| Piece | Azure |
+| --- | --- |
+| Hosting | One Linux App Service (Node 22) running `node server.mjs`, serving `/api` and the React build (`CLIENT_DIR`) from one origin |
+| Database | MongoDB Atlas, database user `parkpermit-azure` |
+| Secrets | App Service settings (`MONGODB_URI`, `JWT_SECRET`), written by the setup script |
+| CI/CD auth | GitHub OIDC → user-assigned managed identity, Website Contributor on the web app only |
+| Infra | `infra/azure/main.bicep`; basic-auth publishing and FTP disabled, HTTPS only, TLS 1.2+ |
+| Package | `npm run build:azure` (esbuild bundle + client) → `build/azure.zip`, smoke-tested by `npm run smoke:azure` |
+
+Setup: `az login`, then `scripts/azure-setup.sh` (creates the resource group, deploys the Bicep,
+creates the Atlas user and sets `AZURE_*` variables and `DEPLOY_TARGET=azure`), then
+`gh workflow run deploy --ref main`. See the `deploy-azure` skill.
+
 ## 6. Release notes
 
 Generated from Conventional Commits by `scripts/release-notes.js` on every push: a preview on

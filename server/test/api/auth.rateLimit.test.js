@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
 import bcrypt from 'bcryptjs';
 import { app } from '../../src/app.js';
+import { clientKey } from '../../src/middleware/rateLimit.js';
 import { User } from '../../src/models/User.js';
 import { startTestDb, stopTestDb } from './setup.js';
 
@@ -31,5 +32,17 @@ describe('login rate limiting (E1-S1: 5 failed attempts in 15 min)', () => {
       .send({ email: EMAIL, password: 'wrong' });
     expect(sixth.status).toBe(429);
     expect(sixth.body.error.code).toBe('RATE_LIMITED');
+  });
+});
+
+describe('clientKey (rate-limit key without the port)', () => {
+  it.each([
+    ['203.0.113.7:51234', '203.0.113.7'],
+    ['203.0.113.7', '203.0.113.7'],
+    ['[2001:db8::1]:443', '2001:db8::1'],
+    ['2001:db8::1', '2001:db8::1'],
+    ['::ffff:127.0.0.1', '::ffff:127.0.0.1'],
+  ])('%s → %s', (input, expected) => {
+    expect(clientKey(input)).toBe(expected);
   });
 });

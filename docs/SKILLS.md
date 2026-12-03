@@ -48,6 +48,7 @@ See [CICD.md](CICD.md).
 |---|---|---|
 | [`ci-pipeline`](../.claude/skills/ci-pipeline/SKILL.md) | A check fails, adding or renaming a check, branch protection | Never weaken a check to get green; CI jobs never get AWS access |
 | [`deploy-aws`](../.claude/skills/deploy-aws/SKILL.md) | AWS setup, deploys, infrastructure, secrets, rollback | Only `main` deploys (workflow, environment and IAM locks); no laptop deploys or long-lived keys |
+| [`deploy-azure`](../.claude/skills/deploy-azure/SKILL.md) | Azure setup and deploys (App Service, Bicep, OIDC managed identity) | Same main-only locks; `DEPLOY_TARGET=azure` picks Azure; no stored credentials |
 | [`release-notes`](../.claude/skills/release-notes/SKILL.md) | Release notes, versions, fixing a published release | Releases come only from `deploy.yml`; never hand-made `v*` tags |
 
 `review-code` is named so that it does not shadow Claude Code's built-in `/code-review`. Use both: the built-in one hunts generic bugs, and this one checks ParkPermit's rules.

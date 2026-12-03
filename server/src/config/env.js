@@ -11,6 +11,8 @@ export const env = {
   originVerifySecret: process.env.ORIGIN_VERIFY_SECRET ?? '',
   /** Express `trust proxy` hop count; 1 behind CloudFront so rate limits key on the viewer IP. */
   trustProxy: Number(process.env.TRUST_PROXY ?? 0),
+  /** Built client to serve from this process (Azure App Service); empty = API only. */
+  clientDir: process.env.CLIENT_DIR ?? '',
 };
 
 if (env.nodeEnv === 'production' && env.jwtSecret === 'change-me') {

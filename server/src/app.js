@@ -7,6 +7,7 @@ import { authRouter } from './routes/auth.js';
 import { termsRouter } from './routes/terms.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { originVerify } from './middleware/originVerify.js';
+import { serveClient } from './middleware/serveClient.js';
 import { notFound } from './errors.js';
 
 /** The Express app, exported (not listening) so Supertest can exercise it directly. */
@@ -22,6 +23,7 @@ app.use(express.json({ limit: '2mb' }));
 app.get('/api/health', (req, res) => res.json({ ok: true }));
 app.use('/api/auth', authRouter);
 app.use('/api/terms', termsRouter);
+app.use(serveClient(env.clientDir));
 
 app.use((req, res, next) => next(notFound(`No route for ${req.method} ${req.originalUrl}`)));
 app.use(errorHandler);
