@@ -94,16 +94,30 @@ flowchart LR
 
 ## 5. One-time AWS setup
 
-1. MongoDB Atlas cluster and database user; copy the `mongodb+srv://` URI.
-2. `aws cloudformation deploy --stack-name parkpermit-bootstrap --template-file infra/bootstrap.yml --capabilities CAPABILITY_NAMED_IAM --region <region>`
-3. Put `MONGODB_URI`, `ADMIN_EMAIL` and `ADMIN_PASSWORD_HASH` into the `parkpermit/production/app` secret.
-4. Seed the admin once: `MONGODB_URI=… ADMIN_EMAIL=… ADMIN_PASSWORD_HASH=… npm run seed:admin -w server`.
-5. Repository variables from the bootstrap outputs: `AWS_REGION`, `AWS_DEPLOY_ROLE_ARN`,
-   `AWS_CFN_EXEC_ROLE_ARN`, `AWS_ARTIFACT_BUCKET`, `AWS_APP_SECRET_ARN`, `AWS_ORIGIN_SECRET_ARN`
-   (`scripts/setup-github.sh variables`).
-6. `scripts/setup-github.sh environment` (done) and, once `ci.yml` is on `main`,
-   `scripts/setup-github.sh protect`.
-7. Re-run `deploy` on `main`; the URL appears on the **production** environment.
+Two scripts do it from your terminal with your own credentials; secrets are typed at hidden
+prompts and never printed or saved (except the Atlas URI, which `atlas-setup.sh` prints once for
+you to paste).
+
+```bash
+aws login --profile parkpermit --region us-east-1   # or: aws configure sso --profile parkpermit
+scripts/atlas-setup.sh                             # free M0 MongoDB Atlas cluster on AWS → prints MONGODB_URI
+AWS_PROFILE=parkpermit scripts/aws-setup.sh        # bootstrap stack, app secret, admin user, GitHub variables
+```
+
+`aws-setup.sh` deploys `infra/bootstrap.yml`, stores `MONGODB_URI` and the admin account in
+`parkpermit/production/app` (keeping the generated `JWT_SECRET`), seeds the admin user, and sets
+the repository variables `AWS_REGION`, `AWS_DEPLOY_ROLE_ARN`, `AWS_CFN_EXEC_ROLE_ARN`,
+`AWS_ARTIFACT_BUCKET`, `AWS_APP_SECRET_ARN`, `AWS_ORIGIN_SECRET_ARN`. The AWS identity needs
+permission to create IAM roles, an OIDC provider, S3 buckets and secrets.
+
+Then: `scripts/setup-github.sh environment` (done) and, once `ci.yml` is on `main`,
+`scripts/setup-github.sh protect`; merge to `main` or re-run `deploy`. The site URL appears on
+the **production** environment.
+
+Database note: Atlas is used instead of Amazon DocumentDB, which only runs inside a VPC (Lambda
+would need VPC networking and a NAT gateway) and costs far more than this MVP needs. Atlas accepts
+connections from any IP because Lambda has no fixed outbound address; the app user is limited to
+the `parkpermit` database and has a 48-character random password.
 
 ## 6. Release notes
 
