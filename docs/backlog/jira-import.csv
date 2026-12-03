@@ -507,7 +507,7 @@ h3. Acceptance criteria
 * Engine coverage ≥ 90%.
 
 *UAT:* — · *Epic:* E9 · CI/CD
-Source: docs/backlog/features/04-quality-and-delivery/epics/E9-ci-cd/stories/E9-S1-gate-changes-with-ci/README.md",3,,In Progress,parkpermit,feature-quality-and-delivery,E9,,,,
+Source: docs/backlog/features/04-quality-and-delivery/epics/E9-ci-cd/stories/E9-S1-gate-changes-with-ci/README.md",3,,Done,parkpermit,feature-quality-and-delivery,E9,,,,
 107,106,Subtask,E9-S1-T1 · Run automated checks for pull requests,"Configure lint, server and client tests, UAT, secret scanning, and the synthetic data manifest check in GitHub Actions.
 
 Story: E9-S1 · Gate changes with CI",,,Done,parkpermit,feature-quality-and-delivery,E9,,,,
@@ -516,7 +516,7 @@ Story: E9-S1 · Gate changes with CI",,,Done,parkpermit,feature-quality-and-deli
 Story: E9-S1 · Gate changes with CI",,,Done,parkpermit,feature-quality-and-delivery,E9,,,,
 109,106,Subtask,E9-S1-T3 · Require passing checks on main,"Configure branch protection so a pull request with failing required checks cannot merge.
 
-Story: E9-S1 · Gate changes with CI",,,To Do,parkpermit,feature-quality-and-delivery,E9,,,,
+Story: E9-S1 · Gate changes with CI",,,Done,parkpermit,feature-quality-and-delivery,E9,,,,
 110,105,Story,E9-S2 · Deploy main to AWS,"As the team, every green push to `main` deploys to AWS and is published with release notes, and nothing else can deploy.
 
 h3. Acceptance criteria

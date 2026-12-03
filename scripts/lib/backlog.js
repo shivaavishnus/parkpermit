@@ -61,13 +61,13 @@ export const STATUS = {
   'E8-S2-T1': 'Done',
   'E8-S2-T2': 'Done',
   'E8-S2-T3': 'To Do',
-  // E9 · CI/CD — built in PR #42 (2026-12-03), in review. Branch CI, main-only AWS deploy and
-  // release notes exist; CI is green on the PR branch. Moves to Done when #42 is merged, branch
-  // protection is applied (E9-S1-T3) and the first AWS deploy passes its smoke test (E9-S2).
-  'E9-S1': 'In Progress',
+  // E9 · CI/CD — #42 merged to main (2026-12-03); release v0.1.0 published by the pipeline.
+  // E9-S1 is done: CI on every push, coverage/build gates, main protected with required checks.
+  // E9-S2 moves to Done after the one-time AWS setup and the first green deploy + live smoke test.
+  'E9-S1': 'Done',
   'E9-S1-T1': 'Done', // lint, server/client/script tests, UAT, data guard, secret scan on every push
   'E9-S1-T2': 'Done', // engine coverage gate, client + Lambda build and Lambda smoke test
-  'E9-S1-T3': 'To Do', // branch protection: scripts/setup-github.sh protect, after #42 merges
+  'E9-S1-T3': 'Done', // main protected: Lint, Server tests, Client tests, Build, Secret scan required
   'E9-S2': 'In Progress',
   'E9-S2-T1': 'In Progress', // deploy job + CloudFormation ready; needs the one-time AWS setup
   'E9-S2-T2': 'Done', // guard job, production environment limited to main (configured), OIDC trust

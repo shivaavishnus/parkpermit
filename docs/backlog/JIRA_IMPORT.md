@@ -46,7 +46,7 @@ epic as parent.
 
 ## Status in the file
 
-The status was checked against `main` on 2026-12-03 and updated for the CI/CD work in PR #42. Stories: 19 Done, 5 In Progress, 2 To Do.
+The status was checked against `main` on 2026-12-03 and updated after the CI/CD work (#42) merged. Stories: 20 Done, 4 In Progress, 2 To Do.
 
 | Story | Status | Why |
 | --- | --- | --- |
@@ -55,7 +55,7 @@ The status was checked against `main` on 2026-12-03 and updated for the CI/CD wo
 | E7-S1 Approve a lot, E7-S2 Finalize and export | To Do | No approval, finalize or export routes yet |
 | E7-S3 Audit term changes | In Progress | Moves and decisions are audited; upload, run, approve and finalize are not; no audit screen |
 | E8-S2 Automate UAT | In Progress | `npm run uat` runs in CI; PR result table (T3) not produced |
-| E9-S1 Gate changes with CI | In Progress | Full CI on every push is built and green (PR #42); branch protection (T3) is applied after it merges |
+| E9-S1 Gate changes with CI | Done | CI on every push; `main` protected with required checks (Lint, Server tests, Client tests, Build, Secret scan) |
 | E9-S2 Deploy main to AWS | In Progress | Main-only deploy, infrastructure and release notes built; first AWS deploy needs the one-time AWS setup |
 
 ## Regenerate
