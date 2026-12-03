@@ -20,6 +20,16 @@ Parameters:
   GitHubRepo:
     Type: String
     Default: parkpermit
+  GitHubOwnerId:
+    Type: String
+    Default: '197048504'
+    AllowedPattern: '[0-9]+'
+    Description: Numeric GitHub owner ID (gh api repos/OWNER/REPO -q .owner.id).
+  GitHubRepoId:
+    Type: String
+    Default: '1472937482'
+    AllowedPattern: '[0-9]+'
+    Description: Numeric GitHub repository ID (gh api repos/OWNER/REPO -q .id).
   CreateOidcProvider:
     Type: String
     Default: 'true'
@@ -170,7 +180,12 @@ Resources:
             Condition:
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
-                token.actions.githubusercontent.com:sub: !Sub 'repo:${GitHubOwner}/${GitHubRepo}:environment:${EnvironmentName}'
+                # GitHub issues either the classic subject or, for repositories using immutable
+                # subjects, one that embeds the numeric owner and repo IDs. Both are pinned to this
+                # repository's production environment; nothing else matches.
+                token.actions.githubusercontent.com:sub:
+                  - !Sub 'repo:${GitHubOwner}/${GitHubRepo}:environment:${EnvironmentName}'
+                  - !Sub 'repo:${GitHubOwner}@${GitHubOwnerId}/${GitHubRepo}@${GitHubRepoId}:environment:${EnvironmentName}'
       Policies:
         - PolicyName: deploy
           PolicyDocument:
