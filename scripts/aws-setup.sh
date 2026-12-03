@@ -27,6 +27,8 @@ echo "AWS profile: ${AWS_PROFILE}   region: ${AWS_REGION}"
 aws sts get-caller-identity --query '[Account, Arn]' --output text
 REPO_OWNER="$(gh repo view --json owner -q .owner.login)"
 REPO_NAME="$(gh repo view --json name -q .name)"
+REPO_OWNER_ID="$(gh api "repos/${REPO_OWNER}/${REPO_NAME}" -q .owner.id)"
+REPO_ID="$(gh api "repos/${REPO_OWNER}/${REPO_NAME}" -q .id)"
 echo "GitHub repo: ${REPO_OWNER}/${REPO_NAME}"
 read -r -p "Create ParkPermit's bootstrap stack in this AWS account and region? [y/N] " ok
 case "$ok" in y | Y | yes) ;; *) echo "Stopped."; exit 1 ;; esac
@@ -45,6 +47,7 @@ aws cloudformation deploy \
   --capabilities CAPABILITY_NAMED_IAM \
   --no-fail-on-empty-changeset \
   --parameter-overrides CreateOidcProvider="$CREATE_OIDC" GitHubOwner="$REPO_OWNER" GitHubRepo="$REPO_NAME" \
+  GitHubOwnerId="$REPO_OWNER_ID" GitHubRepoId="$REPO_ID" \
   --tags app=parkpermit
 
 out() {
