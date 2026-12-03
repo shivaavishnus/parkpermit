@@ -4,6 +4,17 @@
     "fixtures/uat/expected.json": "c8d7efd1bd6c7cbe77b02ed6a41d3685e407d2d2bafbdeeb2ecf4be4aca173ea",
     "fixtures/uat/lots.csv": "3c38555dc1f136dbd6a21d8408dfd4dda0f3105fc5d03eefd60104aa53178e63",
     "samples/term-seed42/applications.csv": "fa2947c4af17aa23a57a249333f55652ffe9a6a1d8b0864016e30d12d716c532",
-    "samples/term-seed42/lots.csv": "3c38555dc1f136dbd6a21d8408dfd4dda0f3105fc5d03eefd60104aa53178e63"
+    "samples/term-seed42/lots.csv": "3c38555dc1f136dbd6a21d8408dfd4dda0f3105fc5d03eefd60104aa53178e63",
+    "samples/two-terms/2026-autumn/applications.csv": "5a03d2069d1f2e9e727d0636add2ecc82f0f4863830288d1fb01242450bdce83",
+    "samples/two-terms/2026-autumn/lots.csv": "3c38555dc1f136dbd6a21d8408dfd4dda0f3105fc5d03eefd60104aa53178e63",
+    "samples/two-terms/2026-autumn/occupancy_hourly.csv": "bd699f022858df535c10b5f375b617b867b267700b169232a5bf1ade27740c0d",
+    "samples/two-terms/2026-autumn/permit_usage.csv": "ece880a89647033375df5dd0bcc3965a8ad401ef532b08862521c5b44dc161b6",
+    "samples/two-terms/2026-autumn/permits_issued.csv": "53902affc8b03d2c743b2ad2a0c64890335af3c618894f9ae8a123826791b81b",
+    "samples/two-terms/2026-autumn/waitlist.csv": "a1c2caa01d0a17ddf66f86af7dbc036f0ee7284fcc64ab9486d1c40bab11e6b0",
+    "samples/two-terms/2027-spring/applications.csv": "20cbb52c9106892086361bd6ec841e72b81bd6f96f649feeefaa032a6ed53d21",
+    "samples/two-terms/2027-spring/lots.csv": "3c38555dc1f136dbd6a21d8408dfd4dda0f3105fc5d03eefd60104aa53178e63",
+    "samples/two-terms/accessibility_permits.csv": "15c24c0655deac0ae13debe155d24108ff828f5d05e41d3f9dae7264572766c1",
+    "samples/two-terms/campus_rules.json": "05f68a390d3115f7992a0a1decd5485574770c0dfce66a77e0871cc8c27fbc79",
+    "samples/two-terms/lots.csv": "3c38555dc1f136dbd6a21d8408dfd4dda0f3105fc5d03eefd60104aa53178e63"
   }
 }

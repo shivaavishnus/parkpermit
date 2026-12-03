@@ -22,7 +22,8 @@
     "release-notes": "node scripts/release-notes.js",
     "test:scripts": "vitest run --dir scripts",
     "build:azure": "node scripts/build-azure.js",
-    "smoke:azure": "node scripts/smoke-azure.js"
+    "smoke:azure": "node scripts/smoke-azure.js",
+    "check:two-terms": "node scripts/validate-two-terms.js"
   },
   "devDependencies": {
     "@eslint/js": "^9.14.0",
