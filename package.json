@@ -16,7 +16,8 @@
     "test": "npm test -w server && npm test -w client",
     "uat": "npm run uat -w server",
     "gen:data": "node data/generator/generate.js",
-    "check:data": "node scripts/check-data-manifest.js"
+    "check:data": "node scripts/check-data-manifest.js",
+    "backlog:jira": "node scripts/export-jira-backlog.js"
   },
   "devDependencies": {
     "@eslint/js": "^9.14.0",

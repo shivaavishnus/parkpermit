@@ -15,3 +15,5 @@ features/<feature>/epics/<epic>/stories/<story>/tasks/<task>.md
 | [Decisions and finalization](features/03-decisions-and-finalization/README.md) | E5, E6, E7 | 8 | 25 |
 | [Quality and delivery](features/04-quality-and-delivery/README.md) | E8, E9 | 4 | 11 |
 | **Total** | **9** | **26** | **86** |
+
+To load this backlog into Jira, import [`jira-import.csv`](jira-import.csv). See [JIRA_IMPORT.md](JIRA_IMPORT.md); regenerate it with `npm run backlog:jira`.
