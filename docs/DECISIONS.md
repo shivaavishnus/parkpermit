@@ -228,3 +228,25 @@ This is a log, not a design doc: a decision that changes a PRD/ARCHITECTURE rule
 
 **Open questions:** confirm the Tailwind/shadcn adoption and whether the 3D campus view is in MVP scope or a stretch goal after E7.
 
+---
+
+## 2026-12-03 — UI redesign of the client
+
+**Status:** done (branch `feat/ui-redesign`)
+
+**Scope:** `client/src/{styles,lib,components,pages,api/terms.js,routes.jsx,App.jsx}`, `client/src/__tests__/*`, `docs/UI_DESIGN.md`, `docs/screenshots/`.
+
+**Context:** implements `docs/UI_DESIGN.md` across every built screen (E1–E6), replacing the unstyled client.
+
+**Decided:**
+- Plain CSS with design tokens instead of Tailwind/shadcn, and inline SVG icons instead of an icon package: no new dependencies, initial JS 84 kB gzipped. This supersedes the "adopt Tailwind + shadcn" proposal above for the hand-built UI; it is still the route if v0 output is ported.
+- A signed-in layout route (`AppLayout`) wraps every page except sign-in; pages stay testable on their own.
+- Per-window status tone uses `RISK_THRESHOLD = 0.9` in `client/src/lib/status.js`, mirroring server config for display only; pool and lot status come from the API's `risk`/`over` flags.
+- Campus view built as a 2D SVG map with an accessible lot list and table; WebGL 3D stays a stretch goal.
+- `useRunAllocation`/`useUploadTerm` now invalidate cached term data so the sidebar and pages refresh after a run.
+- Three test expectations changed deliberately: the accessibility badge no longer embeds "✓" in its text (icon is separate), and shift-meter labels now end with the status word (e.g. "…, near capacity").
+
+**Verified:** 45 client tests (14 new: status helpers, campus mapping and controls, app shell), 218 server tests, 12 UAT, lint and build pass. Full flow driven in Chrome (sign in → upload UAT CSVs → run → overview → lot → move preview → decisions → campus) in light and dark; screenshots in `docs/screenshots/`.
+
+**Open questions:** none new; E7 (approve, finalize, export, audit screen) is next.
+

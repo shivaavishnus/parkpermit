@@ -1,0 +1,133 @@
+/*
+ * ParkPermit design tokens (docs/UI_DESIGN.md §6). Every contrast ratio below was measured
+ * with the WCAG formula; keep the table in UI_DESIGN.md in step when a value changes.
+ * Components use these variables only — never literal colours.
+ */
+:root {
+  color-scheme: light;
+
+  --bg: #f4f7f8;
+  --surface: #ffffff;
+  --surface-2: #f8fafb;
+  --ink: #1f2d33; /* 14.2:1 on surface */
+  --muted: #5a6d75; /* 5.4:1 — secondary text, control borders */
+  --line: #dbe5e8; /* decorative dividers only */
+  --brand: #0d4f52; /* sidebar; white on it 9.3:1 */
+  --brand-ink: #ffffff;
+  --brand-muted: #b9dcd8; /* on brand 6.4:1 */
+  --brand-hover: #12625f;
+  --primary: #0f6e67; /* 6.1:1; white on it 6.1:1 */
+  --primary-hover: #0b5852;
+  --on-primary: #ffffff;
+  --primary-soft: #e6f3f1;
+  --accent: #e4572e; /* decorative only (3.7:1) */
+  --accent-ink: #b8401c; /* 5.5:1 */
+
+  --ok: #1e7a4a; /* 5.3:1 */
+  --ok-fill: #278a5b; /* 4.3:1 vs surface */
+  --ok-soft: #e8f5ee;
+  --risk: #8a5a00; /* 5.9:1 */
+  --risk-fill: #b77900; /* 3.7:1 vs surface */
+  --risk-soft: #fff4de;
+  --over: #b42318; /* 6.6:1 */
+  --over-fill: #d92d20; /* 4.8:1 vs surface */
+  --over-soft: #fdecea;
+  --track: #e3eaec;
+
+  --font: 'Avenir Next', 'Nunito Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --shadow-card: 0 1px 2px rgb(13 79 82 / 6%), 0 8px 24px rgb(13 79 82 / 7%);
+  --shadow-pop: 0 12px 40px rgb(13 43 46 / 22%);
+  --focus: 2px solid var(--primary);
+
+  --dur-fast: 150ms;
+  --dur-data: 300ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Dark theme: system preference unless the user picked light; or an explicit choice. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --bg: #0e1719;
+    --surface: #142225;
+    --surface-2: #182a2e;
+    --ink: #e4eef0; /* 15.4:1 */
+    --muted: #9bb0b6; /* 7.2:1 */
+    --line: #24363b;
+    --brand: #0a3d40;
+    --brand-muted: #a9d3ce;
+    --brand-hover: #0f4d50;
+    --primary: #8fe0d6; /* 10.7:1 */
+    --primary-hover: #b0ebe3;
+    --on-primary: #0b2a2c;
+    --primary-soft: #173532;
+    --accent-ink: #ff9a7a;
+    --ok: #5fd39b;
+    --ok-fill: #3fb67e;
+    --ok-soft: #12302a;
+    --risk: #f5b83d;
+    --risk-fill: #d99a1e;
+    --risk-soft: #2d2512;
+    --over: #ff8a7a;
+    --over-fill: #f0604f;
+    --over-soft: #3a1c19;
+    --track: #233a3f;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 25%);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0e1719;
+  --surface: #142225;
+  --surface-2: #182a2e;
+  --ink: #e4eef0;
+  --muted: #9bb0b6;
+  --line: #24363b;
+  --brand: #0a3d40;
+  --brand-muted: #a9d3ce;
+  --brand-hover: #0f4d50;
+  --primary: #8fe0d6;
+  --primary-hover: #b0ebe3;
+  --on-primary: #0b2a2c;
+  --primary-soft: #173532;
+  --accent-ink: #ff9a7a;
+  --ok: #5fd39b;
+  --ok-fill: #3fb67e;
+  --ok-soft: #12302a;
+  --risk: #f5b83d;
+  --risk-fill: #d99a1e;
+  --risk-soft: #2d2512;
+  --over: #ff8a7a;
+  --over-fill: #f0604f;
+  --over-soft: #3a1c19;
+  --track: #233a3f;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px rgb(0 0 0 / 25%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-data: 0ms;
+  }
+}
