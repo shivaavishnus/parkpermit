@@ -11,14 +11,15 @@ capacity, and is that safe?** Spec: `docs/UI_DESIGN.md` §5.1 (shift strip), §4
 
 ## Choose the form
 
-| Question                                                                                    | Form                                                                 |
-| ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| How full is each window of a lot?                                                           | Shift strip: 3 horizontal bars, cap marker at 100%, guide at 90%     |
-| What does this move change?                                                                 | Paired shift strips, before → after, changed windows highlighted     |
-| How well did we meet choices?                                                               | Single stacked bar 1st / 2nd / 3rd + the numbers                     |
-| Accessible bays                                                                             | Meter `used / total` with ♿, never compared or ranked across people |
-| Many lots at once                                                                           | Small multiples of the same strip, same scale, at-risk first         |
-| Avoid pies, gauges, 3D charts outside the campus view, dual axes and area charts for these. |
+| Question                          | Form                                                                 |
+| --------------------------------- | -------------------------------------------------------------------- |
+| How full is each window of a lot? | Shift strip: 3 horizontal bars, cap marker at 100%, guide at 90%     |
+| What does this move change?       | Paired shift strips, before → after, changed windows highlighted     |
+| How well did we meet choices?     | Single stacked bar 1st / 2nd / 3rd + the numbers                     |
+| Accessible bays                   | Meter `used / total` with ♿, never compared or ranked across people |
+| Many lots at once                 | Small multiples of the same strip, same scale, at-risk first         |
+
+Avoid pies, gauges, 3D charts outside the campus view, dual axes and area charts for these.
 
 ## Build
 
