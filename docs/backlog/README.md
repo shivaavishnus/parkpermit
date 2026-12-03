@@ -17,3 +17,4 @@ features/<feature>/epics/<epic>/stories/<story>/tasks/<task>.md
 | **Total** | **9** | **26** | **86** |
 
 To load this backlog into Jira, import [`jira-import.csv`](jira-import.csv). See [JIRA_IMPORT.md](JIRA_IMPORT.md); regenerate it with `npm run backlog:jira`.
+To mirror it to GitHub issues and the project board, see [GITHUB_PROJECT.md](GITHUB_PROJECT.md) (`npm run backlog:github`).

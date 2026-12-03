@@ -17,7 +17,8 @@
     "uat": "npm run uat -w server",
     "gen:data": "node data/generator/generate.js",
     "check:data": "node scripts/check-data-manifest.js",
-    "backlog:jira": "node scripts/export-jira-backlog.js"
+    "backlog:jira": "node scripts/export-jira-backlog.js",
+    "backlog:github": "node scripts/sync-github-backlog.js"
   },
   "devDependencies": {
     "@eslint/js": "^9.14.0",

@@ -61,7 +61,7 @@ The status was checked against `main` on 2026-12-03. Stories: 19 Done, 4 In Prog
 ## Regenerate
 
 The CSV is generated from the Markdown backlog. After editing stories or tasks, or when status
-changes, update the `STATUS` map in `scripts/export-jira-backlog.js` and run:
+changes, update the `STATUS` map in `scripts/lib/backlog.js` and run:
 
 ```bash
 npm run backlog:jira
