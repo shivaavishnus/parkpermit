@@ -1,16 +1,18 @@
-/** Copy per docs/.claude/skills/ui-ux/SKILL.md's flag label table. */
-const FLAG_INFO = {
+import { Icon } from './Icon.jsx';
+
+/** Labels and descriptions per docs/UI_DESIGN.md §5.3. */
+export const FLAG_INFO = {
   NO_LONGER_ON_CAMPUS: {
     label: 'No longer on campus',
-    description: 'Records show this applicant is no longer on campus.',
+    description: 'Records show this applicant is no longer on campus; confirm or reinstate.',
   },
   HOURS_VARIES: {
     label: 'Hours vary (full day assumed)',
-    description: "Shift was listed as 'varies'; treated as covering all three windows.",
+    description: "Shift was listed as 'varies'; counted in all three windows.",
   },
   SAME_LOT_ALL_CHOICES: {
     label: 'Same lot for every choice',
-    description: 'Every preference listed the same lot.',
+    description: 'Every preference listed the same lot; choices were collapsed.',
   },
   OVERCROWDING_RISK: {
     label: 'Near capacity',
@@ -18,7 +20,7 @@ const FLAG_INFO = {
   },
   NEEDS_DECISION: {
     label: 'Needs your decision',
-    description: 'This outcome needs an administrator decision.',
+    description: 'Not placed in a chosen lot; this outcome needs an administrator decision.',
   },
 };
 
@@ -26,8 +28,9 @@ const FLAG_INFO = {
 export function FlagChip({ flag }) {
   const info = FLAG_INFO[flag] ?? { label: flag, description: '' };
   return (
-    <span className="flag-chip">
-      &#9873; {info.label}
+    <span className="flag-chip" title={info.description || undefined}>
+      <Icon name="flag" />
+      {info.label}
       {info.description && <span className="visually-hidden"> — {info.description}</span>}
     </span>
   );

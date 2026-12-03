@@ -247,14 +247,37 @@ placement: { appId: 'APP-0001', lotId: 'LOT-A', bayType: 'general', status: 'pla
 
 ## 9. Implementation notes
 
+### As built (feat/ui-redesign)
+
+The redesign is implemented directly in `client/` with **no new dependencies**:
+
+- **Styling:** plain CSS with the §6 tokens as CSS variables (`client/src/styles/tokens.css`,
+  `index.css`), light and dark themes, reduced-motion support. Tailwind/shadcn (§9 below) is only
+  needed if v0 output is ported later; the token names map one-to-one.
+- **Icons:** a small inline SVG set (`components/Icon.jsx`), always paired with text.
+- **Shell:** `components/AppLayout.jsx` — brand sidebar (term navigation, open-decision count, lot
+  list with status icons), sticky top bar (term name and status, theme toggle, log out), skip link,
+  scroll reset per route.
+- **Screens:** sign in (split layout), start a term, upload (stepper, drop zones, validation
+  report), overview (attention banner, KPI row, lot cards with compact shift strips), lot detail
+  (shift strips, approval checklist, accessible bays, paged and filterable applicant table), decisions,
+  move side sheet (focus trap, before → after per shift), and the **campus view**.
+- **Differences from §4:** decisions are full cards (situation and reason left, actions right)
+  rather than a two-pane list, which keeps every item's actions visible; the campus view is a 2D
+  SVG map (the required fallback of §4.10) rather than WebGL; Approve & finalize and Audit wait for
+  the E7 API — the lot page shows the approval checklist read-only.
+- Screenshots: [`docs/screenshots/`](screenshots/).
+
+### For a v0-generated version
+
 - **Stack:** keep React 18, Vite and TanStack Query. Add **Tailwind CSS** and **shadcn/ui**
   (Radix primitives) so v0 output ports with minimal change, plus `lucide-react` icons. The 3D view
   uses `three`, `@react-three/fiber@8` and `@react-three/drei@9` (the React 18 lines). Motion uses
-  `framer-motion`. Recorded in [DECISIONS.md](DECISIONS.md).
+  `framer-motion`.
 - v0 generates Next.js/TypeScript by default. The prompts ask for client-only React in JavaScript
   and the `v0-to-vite` skill covers porting.
 - Keep existing component names (`LotCard`, `OccupancyBars`, `MoveDialog`, …) and their tests;
-  restyle and extend rather than replace, so the 31 client tests keep guarding behaviour.
+  restyle and extend rather than replace, so the client tests keep guarding behaviour.
 
 ## 10. Accessibility acceptance (WCAG 2.1 AA)
 
