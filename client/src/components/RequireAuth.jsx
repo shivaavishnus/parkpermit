@@ -9,7 +9,15 @@ export function RequireAuth() {
   const location = useLocation();
   const { data: me, isLoading, isError } = useMe();
 
-  if (isLoading) return <p role="status">Checking your session…</p>;
+  if (isLoading) {
+    return (
+      <div className="auth-form-col" style={{ minHeight: '100vh' }}>
+        <p role="status" className="muted">
+          Checking your session…
+        </p>
+      </div>
+    );
+  }
   if (isError || !me) return <Navigate to="/login" state={{ from: location }} replace />;
 
   return <Outlet />;
