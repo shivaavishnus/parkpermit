@@ -96,6 +96,26 @@ term, one vehicle, three choices), waitlist use and past-occupancy policy. Mirro
 | Permits held by people no longer on campus | Autumn permits still `active` for people whose Spring row has `active_on_campus = no` |
 | Occupancy counts include visitors and contractors | `occupancy_hourly.csv` (and `past_peak_count`) |
 
+## In the database
+
+`npm run seed:two-terms` (uses `MONGODB_URI`) loads the whole set into MongoDB through the app's own
+services, so every record obeys the same rules and has an audit trail:
+
+| Collection | From | Rows |
+| --- | --- | --- |
+| `terms` | both terms (`code` `2026-autumn`, `2027-spring`) | 2 |
+| `applicants`, `lots` | each term's `applications.csv` and `lots.csv` (hours kept as `arrivalTime`/`departureTime`) | 240 + 262, 5 + 5 |
+| `allocations` | Autumn: upload → run → decisions replayed from the records → 5 lots approved → finalized; Spring: upload → run (proposal for the admin) | 2 |
+| `permits`, `permitusages` | `permits_issued.csv`, `permit_usage.csv` | 184, 184 |
+| `occupancyreadings` | `occupancy_hourly.csv` (shown on lot pages as "Includes visitors and contractors; context only") | 2400 |
+| `waitlistentries` | `waitlist.csv` | 52 |
+| `accessibilityrecords` | `accessibility_permits.csv` (no medical details) | 11 |
+| `campusrules` | `campus_rules.json` | 1 |
+| `auditevents` | every step above | — |
+
+The script refuses files that differ from `data/MANIFEST.json`, checks that Autumn's finalized
+placements equal its issued permits, and skips terms that already exist (`-- --replace` reloads them).
+
 ## Regenerate
 
 ```bash
@@ -103,6 +123,7 @@ npm run gen:data          # writes all datasets and data/MANIFEST.json
 npm run check:data        # real-data guard
 npm run check:two-terms   # integrity, rules, issues, UAT coverage, app upload
 npm run test:scripts      # determinism and stale-data tests
+npm run seed:two-terms    # load into MongoDB (MONGODB_URI)
 ```
 
 Changing the generator must not change `data/fixtures/uat/` (it has its own code path); the

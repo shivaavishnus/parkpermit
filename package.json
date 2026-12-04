@@ -16,6 +16,7 @@
     "test": "npm test -w server && npm test -w client",
     "uat": "npm run uat -w server",
     "gen:data": "node data/generator/generate.js",
+    "seed:two-terms": "npm run seed:two-terms -w server --",
     "check:data": "node scripts/check-data-manifest.js",
     "build:lambda": "node scripts/build-lambda.js",
     "smoke:lambda": "node scripts/smoke-lambda.js",
