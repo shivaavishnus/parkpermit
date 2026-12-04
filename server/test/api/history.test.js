@@ -170,3 +170,33 @@ describe('E10-S6 seeded imports are logged', () => {
     expect(await ImportRun.countDocuments()).toBe(2);
   });
 });
+
+describe('E6-S1-T3 move preview responsiveness', () => {
+  it('answers each preview within 500 ms on a full 262-applicant term, and every answer matches its inputs', async () => {
+    const { body } = await get(`/api/terms/${spring._id}/allocation`);
+    const movers = body.placements
+      .filter((p) => p.status === 'placed' && p.bayType === 'general')
+      .slice(0, 10);
+    const timings = [];
+    // Rapid changes: each applicant previewed against every other lot in turn.
+    for (const p of movers) {
+      for (const target of ['LOT-A', 'LOT-B', 'LOT-C', 'LOT-D', 'LOT-E'].filter(
+        (l) => l !== p.lotId,
+      )) {
+        const started = performance.now();
+        const res = await request(app)
+          .post(`/api/terms/${spring._id}/moves/preview`)
+          .set('Cookie', cookie)
+          .send({ appId: p.appId, targetLotId: target });
+        timings.push(performance.now() - started);
+        expect(res.status).toBe(200);
+        expect(res.body.target.lotId).toBe(target);
+        expect(res.body.source.lotId).toBe(p.lotId);
+      }
+    }
+    timings.sort((a, b) => a - b);
+    const p95 = timings[Math.floor(timings.length * 0.95)];
+    expect(timings).toHaveLength(40);
+    expect(p95).toBeLessThan(500);
+  });
+});

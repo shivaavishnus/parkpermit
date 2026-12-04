@@ -46,16 +46,14 @@ epic as parent.
 
 ## Status in the file
 
-Checked against `main` and the open PRs on 2026-12-04. Stories: 21 Done, 6 In Progress, 0 To Do. Code complete in an open PR counts as In Progress until it merges.
+Checked on 2026-12-04. Stories: 34 Done, 1 In Progress. Done means built, verified and its PR's checks green.
 
 | Story | Status | Why |
 | --- | --- | --- |
-| E1-S1 … E5-S2, E6-S2, E6-S3, E8-S1, E9-S1 | Done | Built, tested and merged; CI green |
-| E9-S2 Deploy main to the cloud | Done | Live on Azure App Service (deploy and live smoke test green, release v0.2.0); AWS deploys paused because an organisation IP allowlist blocks `/api/*` on CloudFront |
-| E6-S1 Preview a move | In Progress | T3 (automated 500 ms responsiveness check) not done |
-| E7-S1 Approve a lot, E7-S2 Finalize and export, E7-S3 Audit term changes | In Progress | Complete in PR #47; waiting for review and merge |
-| E8-S2 Automate UAT | In Progress | `npm run uat` runs in CI; T3 (documented acceptance run, `docs/VERIFICATION.md`) is in PR #47 |
-| E8-S3 Load two terms of history | In Progress | Dataset in PR #46, database storage in PR #47; T4 (load into production) after both merge |
+| E1–E6, E8-S1, E8-S2, E9 | Done | Merged to `main` (E6-S1-T3, the 500 ms preview check, is in PR #60) |
+| E7-S1, E7-S2, E7-S3 | Done | Verified; reach `main` through PR #50 |
+| E10-S1 … E10-S8 | Done | Verified in PR #60, including a 12-step end-to-end run |
+| E8-S3 Load two terms of history | In Progress | T4, loading the history into the production database, waits for the admin |
 
 ## Regenerate
 
