@@ -1,0 +1,569 @@
+Issue Id,Parent Id,Issue Type,Summary,Description,Story Points,Epic Name,Status,Labels,Labels,Labels,Labels,Labels,Labels,Labels
+1,,Epic,E1 · Authentication and app shell,"Term setup: Sign in and prepare a term's parking data for allocation.
+
+*Stories:* 2 · *Story points:* 5
+* E1-S1 · Admin sign-in (3 SP)
+* E1-S2 · Session protection and logout (2 SP)
+
+Source: docs/backlog/features/01-term-setup/epics/E1-authentication-and-app-shell/README.md",,E1 · Authentication and app shell,Done,parkpermit,feature-term-setup,E1,,,,
+2,1,Story,E1-S1 · Admin sign-in,"As the admin, I log in so only I can see applicant data.
+
+h3. Acceptance criteria
+* Valid credentials open the dashboard.
+* Invalid credentials show a generic error.
+* Session is an httpOnly cookie.
+* 5 failed attempts in 15 min are rate-limited.
+
+*UAT:* — · *Epic:* E1 · Authentication and app shell
+Source: docs/backlog/features/01-term-setup/epics/E1-authentication-and-app-shell/stories/E1-S1-admin-sign-in/README.md",3,,Done,parkpermit,feature-term-setup,E1,,,,
+3,2,Subtask,E1-S1-T1 · Set up the admin account,"Seed the administrator from environment configuration and verify passwords against a bcrypt hash.
+
+Story: E1-S1 · Admin sign-in",,,Done,parkpermit,feature-term-setup,E1,,,,
+4,2,Subtask,E1-S1-T2 · Establish the admin session,"Add login handling that issues an HTTP-only session cookie, returns a generic credential error, and rate-limits five failed attempts in 15 minutes.
+
+Story: E1-S1 · Admin sign-in",,,Done,parkpermit,feature-term-setup,E1,,,,
+5,2,Subtask,E1-S1-T3 · Connect the login page,"Build the email and password form, show the generic error on failure, and verify valid credentials open the dashboard.
+
+Story: E1-S1 · Admin sign-in",,,Done,parkpermit,feature-term-setup,E1,,,,
+6,1,Story,E1-S2 · Session protection and logout,"As the admin, protected pages and APIs reject me after logout or expiry.
+
+h3. Acceptance criteria
+* Every `/api` route except login returns 401 without a valid session.
+* The UI redirects to login.
+
+*UAT:* — · *Epic:* E1 · Authentication and app shell
+Source: docs/backlog/features/01-term-setup/epics/E1-authentication-and-app-shell/stories/E1-S2-session-protection-and-logout/README.md",2,,Done,parkpermit,feature-term-setup,E1,,,,
+7,6,Subtask,E1-S2-T1 · Guard protected API routes,"Apply session validation to every API route except login and verify missing, invalid, and expired sessions return 401.
+
+Story: E1-S2 · Session protection and logout",,,Done,parkpermit,feature-term-setup,E1,,,,
+8,6,Subtask,E1-S2-T2 · End the admin session,"Add logout that clears the session cookie and verify protected requests fail after logout.
+
+Story: E1-S2 · Session protection and logout",,,Done,parkpermit,feature-term-setup,E1,,,,
+9,6,Subtask,E1-S2-T3 · Guard protected screens,"Redirect to login on logout or session expiry and verify direct navigation to a protected screen redirects without a session.
+
+Story: E1-S2 · Session protection and logout",,,Done,parkpermit,feature-term-setup,E1,,,,
+10,,Epic,E2 · Data ingest and validation,"Term setup: Sign in and prepare a term's parking data for allocation.
+
+*Stories:* 3 · *Story points:* 11
+* E2-S1 · Upload term CSV files (5 SP)
+* E2-S2 · Review CSV validation results (3 SP)
+* E2-S3 · Normalize known data issues (3 SP)
+
+Source: docs/backlog/features/01-term-setup/epics/E2-data-ingest-and-validation/README.md",,E2 · Data ingest and validation,Done,parkpermit,feature-term-setup,E2,,,,
+11,10,Story,E2-S1 · Upload term CSV files,"As the admin, I upload `applications.csv` and `lots.csv` for a term.
+
+h3. Acceptance criteria
+* Both files required.
+* Header schema checked.
+* Parse result shows row counts.
+* Re-upload replaces the term's data and clears the proposal after confirmation.
+
+*UAT:* all · *Epic:* E2 · Data ingest and validation
+Source: docs/backlog/features/01-term-setup/epics/E2-data-ingest-and-validation/stories/E2-S1-upload-term-csv-files/README.md",5,,Done,parkpermit,feature-term-setup,E2,uat-all,,,
+12,11,Subtask,E2-S1-T1 · Validate the upload pair,"Require both CSV files for the selected term, check their headers, and return row counts.
+
+Story: E2-S1 · Upload term CSV files",,,Done,parkpermit,feature-term-setup,E2,,,,
+13,11,Subtask,E2-S1-T2 · Save term data and handle replacement,"Persist validated term data. On confirmed re-upload, replace the data and clear the existing allocation proposal together.
+
+Story: E2-S1 · Upload term CSV files",,,Done,parkpermit,feature-term-setup,E2,,,,
+14,11,Subtask,E2-S1-T3 · Build the upload and confirmation flow,"Provide file selection for both inputs, show the parsed row counts, and verify cancelling a replacement preserves the current term data and proposal.
+
+Story: E2-S1 · Upload term CSV files",,,Done,parkpermit,feature-term-setup,E2,,,,
+15,10,Story,E2-S2 · Review CSV validation results,"As the admin, I see a validation report before allocating.
+
+h3. Acceptance criteria
+* Row-level errors (missing id, unknown lot, bad enum) listed with row number.
+* Blocking errors stop allocation.
+* Warnings do not.
+
+*UAT:* — · *Epic:* E2 · Data ingest and validation
+Source: docs/backlog/features/01-term-setup/epics/E2-data-ingest-and-validation/stories/E2-S2-review-csv-validation-results/README.md",3,,Done,parkpermit,feature-term-setup,E2,,,,
+16,15,Subtask,E2-S2-T1 · Report errors with row numbers,"Return structured validation issues for missing IDs, unknown lots, invalid enum values, and other schema failures.
+
+Story: E2-S2 · Review CSV validation results",,,Done,parkpermit,feature-term-setup,E2,,,,
+17,15,Subtask,E2-S2-T2 · Gate allocation on blocking errors,"Prevent a run when the upload contains blocking errors and allow a valid upload with warnings to proceed.
+
+Story: E2-S2 · Review CSV validation results",,,Done,parkpermit,feature-term-setup,E2,,,,
+18,15,Subtask,E2-S2-T3 · Show the validation report,"Present row-level errors and warnings in the upload view and verify the run action responds to the report.
+
+Story: E2-S2 · Review CSV validation results",,,Done,parkpermit,feature-term-setup,E2,,,,
+19,10,Story,E2-S3 · Normalize known data issues,"As the admin, known data issues are normalised and flagged, not silently fixed.
+
+h3. Acceptance criteria
+* `varies` mapped to full day and flagged `HOURS_VARIES`.
+* Duplicate choices collapsed and `SAME_LOT_ALL_CHOICES` flagged.
+* `active=no` excluded and flagged `NO_LONGER_ON_CAMPUS`.
+* `past_peak_count` stored as context only.
+
+*UAT:* 5, 6, 7 · *Epic:* E2 · Data ingest and validation
+Source: docs/backlog/features/01-term-setup/epics/E2-data-ingest-and-validation/stories/E2-S3-normalize-known-data-issues/README.md",3,,Done,parkpermit,feature-term-setup,E2,uat-5,uat-6,uat-7,
+20,19,Subtask,E2-S3-T1 · Normalize shifts and lot choices,"Verify that `varies` occupies all three windows, duplicate choices collapse in order, and the corresponding flags are preserved.
+
+Story: E2-S3 · Normalize known data issues",,,Done,parkpermit,feature-term-setup,E2,,,,
+21,19,Subtask,E2-S3-T2 · Flag inactive applicants,"Carry `NO_LONGER_ON_CAMPUS` from ingestion into the proposal and verify that an inactive applicant receives no bay.
+
+Story: E2-S3 · Normalize known data issues",,,Done,parkpermit,feature-term-setup,E2,,,,
+22,19,Subtask,E2-S3-T3 · Keep historic occupancy contextual,"Preserve `past_peak_count` for display with the visitors and contractors label and verify capacity results are independent of it.
+
+Story: E2-S3 · Normalize known data issues",,,Done,parkpermit,feature-term-setup,E2,,,,
+23,,Epic,E3 · Allocation engine,"Allocation and review: Propose placements and show the admin how each lot would be used.
+
+*Stories:* 5 · *Story points:* 22
+* E3-S1 · Calculate lot capacity (3 SP)
+* E3-S2 · Allocate accessible bays first (5 SP)
+* E3-S3 · Allocate general bays by rank and shift (8 SP)
+* E3-S4 · Suggest fallback lots (3 SP)
+* E3-S5 · Explain every allocation outcome (3 SP)
+
+Source: docs/backlog/features/02-allocation-and-review/epics/E3-allocation-engine/README.md",,E3 · Allocation engine,Done,parkpermit,feature-allocation-and-review,E3,,,,
+24,23,Story,E3-S1 · Calculate lot capacity,"As the admin, capacity is computed per lot, vehicle pool and shift window.
+
+h3. Acceptance criteria
+* General capacity follows BR-1 from CSV values.
+* Unit tests cover defaults and edge values (0 visitor, 0 reserved).
+
+*UAT:* 1 · *Epic:* E3 · Allocation engine
+Source: docs/backlog/features/02-allocation-and-review/epics/E3-allocation-engine/stories/E3-S1-calculate-lot-capacity/README.md",3,,Done,parkpermit,feature-allocation-and-review,E3,uat-1,,,
+25,24,Subtask,E3-S1-T1 · Calculate capacity from the lot CSV,"Use each vehicle pool's total and deductions to calculate general capacity under BR-1 and retain the dedicated accessible capacity.
+
+Story: E3-S1 · Calculate lot capacity",,,Done,parkpermit,feature-allocation-and-review,E3,,,,
+26,24,Subtask,E3-S1-T2 · Initialize shift loads,"Track early, afternoon, and night loads separately for each car and bike pool.
+
+Story: E3-S1 · Calculate lot capacity",,,Done,parkpermit,feature-allocation-and-review,E3,,,,
+27,24,Subtask,E3-S1-T3 · Test default and zero deductions,"Assert the default car and bike capacities and cases with zero visitor or reserved bays.
+
+Story: E3-S1 · Calculate lot capacity",,,Done,parkpermit,feature-allocation-and-review,E3,,,,
+28,23,Story,E3-S2 · Allocate accessible bays first,"As the admin, accessibility holders are placed first, in accessible bays only.
+
+h3. Acceptance criteria
+* Holders placed in choice order, then nearest lot with a free accessible bay.
+* Never placed in a general bay automatically.
+* If no accessible bay exists → `NEEDS_DECISION`.
+* Accessible occupancy never exceeds 100%.
+
+*UAT:* 4 · *Epic:* E3 · Allocation engine
+Source: docs/backlog/features/02-allocation-and-review/epics/E3-allocation-engine/stories/E3-S2-allocate-accessible-bays-first/README.md",5,,Done,parkpermit,feature-allocation-and-review,E3,uat-4,,,
+29,28,Subtask,E3-S2-T1 · Allocate accessible bays by preference,"Run the accessibility pass first and try each ranked preference against a free accessible bay of the applicant's vehicle type.
+
+Story: E3-S2 · Allocate accessible bays first",,,Done,parkpermit,feature-allocation-and-review,E3,,,,
+30,28,Subtask,E3-S2-T2 · Handle unavailable accessible bays,"Try the nearest lot with a free accessible bay and flag `NEEDS_DECISION` when none fits.
+
+Story: E3-S2 · Allocate accessible bays first",,,Done,parkpermit,feature-allocation-and-review,E3,,,,
+31,28,Subtask,E3-S2-T3 · Verify accessible-bay invariants,"Cover preference overflow, an exhausted accessible pool, and one holder per bay regardless of shift.
+
+Story: E3-S2 · Allocate accessible bays first",,,Done,parkpermit,feature-allocation-and-review,E3,,,,
+32,23,Story,E3-S3 · Allocate general bays by rank and shift,"As the admin, general applicants are placed by priority with shift sharing.
+
+h3. Acceptance criteria
+* Choice-rank rounds (all first choices, then second, then third).
+* Within a lot ordered by type rank, then distance, then id.
+* BR-3 fit check.
+* Night holders share bays with early/afternoon holders.
+* Same input always gives the same output.
+
+*UAT:* 1, 2, 3, 5 · *Epic:* E3 · Allocation engine
+Source: docs/backlog/features/02-allocation-and-review/epics/E3-allocation-engine/stories/E3-S3-allocate-general-bays-by-rank-and-shift/README.md",8,,Done,parkpermit,feature-allocation-and-review,E3,uat-1,uat-2,uat-3,uat-5
+33,32,Subtask,E3-S3-T1 · Verify preference rounds and tie-breakers,"Process every first choice before second and third choices. Within each lot, verify the role, distance, and application ID ordering.
+
+Story: E3-S3 · Allocate general bays by rank and shift",,,Done,parkpermit,feature-allocation-and-review,E3,,,,
+34,32,Subtask,E3-S3-T2 · Verify capacity across shifts,"Check that every covered window has space, that night permits can share with earlier shifts, and that `varies` consumes capacity in all windows.
+
+Story: E3-S3 · Allocate general bays by rank and shift",,,Done,parkpermit,feature-allocation-and-review,E3,,,,
+35,32,Subtask,E3-S3-T3 · Test deterministic allocation,"Run the same cases with shuffled inputs and compare placements, reasons, and occupancy.
+
+Story: E3-S3 · Allocate general bays by rank and shift",,,Done,parkpermit,feature-allocation-and-review,E3,,,,
+36,23,Story,E3-S4 · Suggest fallback lots,"As the admin, people who cannot be placed in a choice get a suggestion.
+
+h3. Acceptance criteria
+* BR-9 applied.
+* Suggested placements count toward occupancy but are visually distinct.
+* Unplaced listed with reason.
+
+*UAT:* 2, 7 · *Epic:* E3 · Allocation engine
+Source: docs/backlog/features/02-allocation-and-review/epics/E3-allocation-engine/stories/E3-S4-suggest-fallback-lots/README.md",3,,Done,parkpermit,feature-allocation-and-review,E3,uat-2,uat-7,,
+37,36,Subtask,E3-S4-T1 · Find a fallback that fits,"Search lots outside the applicant's choices by walking distance and suggest the nearest lot that fits their vehicle type and shift requirements.
+
+Story: E3-S4 · Suggest fallback lots",,,Done,parkpermit,feature-allocation-and-review,E3,,,,
+38,36,Subtask,E3-S4-T2 · Flag fallback outcomes for review,"Return distinct suggested or unplaced statuses with `NEEDS_DECISION` and an explanation.
+
+Story: E3-S4 · Suggest fallback lots",,,Done,parkpermit,feature-allocation-and-review,E3,,,,
+39,36,Subtask,E3-S4-T3 · Verify fallback occupancy,"Confirm suggestions are included in occupied capacity and applicants with no fitting lot remain unplaced.
+
+Story: E3-S4 · Suggest fallback lots",,,Done,parkpermit,feature-allocation-and-review,E3,,,,
+40,23,Story,E3-S5 · Explain every allocation outcome,"As the admin, every outcome has a one-sentence reason.
+
+h3. Acceptance criteria
+* Reason on 100% of placements, suggestions, unplaced and excluded records.
+* Reasons use templates (see ARCHITECTURE §5.5).
+* No personal data beyond lot, choice rank, priority group and shift.
+
+*UAT:* all · *Epic:* E3 · Allocation engine
+Source: docs/backlog/features/02-allocation-and-review/epics/E3-allocation-engine/stories/E3-S5-explain-every-allocation-outcome/README.md",3,,Done,parkpermit,feature-allocation-and-review,E3,uat-all,,,
+41,40,Subtask,E3-S5-T1 · Render outcome reason templates,"Use the architecture's templates for placed, suggested, unplaced, and excluded records.
+
+Story: E3-S5 · Explain every allocation outcome",,,Done,parkpermit,feature-allocation-and-review,E3,,,,
+42,40,Subtask,E3-S5-T2 · Explain missed preferences,"Include the applicable capacity or priority reason for each unmet preference and preserve relevant data-issue context.
+
+Story: E3-S5 · Explain every allocation outcome",,,Done,parkpermit,feature-allocation-and-review,E3,,,,
+43,40,Subtask,E3-S5-T3 · Check reasons for coverage and privacy,"Verify every output has a shareable one-sentence reason scoped to the applicant's own situation.
+
+Story: E3-S5 · Explain every allocation outcome",,,Done,parkpermit,feature-allocation-and-review,E3,,,,
+44,,Epic,E4 · Allocation review,"Allocation and review: Propose placements and show the admin how each lot would be used.
+
+*Stories:* 4 · *Story points:* 12
+* E4-S1 · Review the allocation dashboard (3 SP)
+* E4-S2 · Inspect lot occupancy and applicants (5 SP)
+* E4-S3 · Check accessibility on lot detail (2 SP)
+* E4-S4 · Copy a placement reason (2 SP)
+
+Source: docs/backlog/features/02-allocation-and-review/epics/E4-allocation-review/README.md",,E4 · Allocation review,Done,parkpermit,feature-allocation-and-review,E4,,,,
+45,44,Story,E4-S1 · Review the allocation dashboard,"As the admin, the dashboard summarises the proposal.
+
+h3. Acceptance criteria
+* Cards per lot: permits issued (car/bike), peak occupancy % with traffic-light colour, accessibility status, approval state.
+* KPIs: % in choice 1/2/3, unplaced count, open decisions.
+
+*UAT:* 1, 2 · *Epic:* E4 · Allocation review
+Source: docs/backlog/features/02-allocation-and-review/epics/E4-allocation-review/stories/E4-S1-review-the-allocation-dashboard/README.md",3,,Done,parkpermit,feature-allocation-and-review,E4,uat-1,uat-2,,
+46,45,Subtask,E4-S1-T1 · Expose proposal metrics,"Provide per-lot car and bike permit counts, peak ratios, accessibility status, and approval state, along with the term's choice, unplaced, and decision metrics.
+
+Story: E4-S1 · Review the allocation dashboard",,,Done,parkpermit,feature-allocation-and-review,E4,,,,
+47,45,Subtask,E4-S1-T2 · Build the lot cards,"Display each lot's metrics and label occupancy risk with text or icons alongside colour.
+
+Story: E4-S1 · Review the allocation dashboard",,,Done,parkpermit,feature-allocation-and-review,E4,,,,
+48,45,Subtask,E4-S1-T3 · Show and verify term KPIs,"Display placement percentages separately for choices one, two, and three, plus unplaced and open decision counts.
+
+Story: E4-S1 · Review the allocation dashboard",,,Done,parkpermit,feature-allocation-and-review,E4,,,,
+49,44,Story,E4-S2 · Inspect lot occupancy and applicants,"As the admin, I open a lot and see who is placed and how bays are shared.
+
+h3. Acceptance criteria
+* Per-shift bar for each vehicle pool (early/afternoon/night vs capacity).
+* Applicant table with type, shift, choice rank, flags, reason.
+* Filter and search.
+
+*UAT:* 2, 3 · *Epic:* E4 · Allocation review
+Source: docs/backlog/features/02-allocation-and-review/epics/E4-allocation-review/stories/E4-S2-inspect-lot-occupancy-and-applicants/README.md",5,,Done,parkpermit,feature-allocation-and-review,E4,uat-2,uat-3,,
+50,49,Subtask,E4-S2-T1 · Show occupancy by vehicle and shift,"Render early, afternoon, and night loads versus general capacity for both cars and bikes.
+
+Story: E4-S2 · Inspect lot occupancy and applicants",,,Done,parkpermit,feature-allocation-and-review,E4,,,,
+51,49,Subtask,E4-S2-T2 · Build the lot applicant table,"Show type, shift, choice rank, status, flags, and reason, including a distinct presentation for suggestions.
+
+Story: E4-S2 · Inspect lot occupancy and applicants",,,Done,parkpermit,feature-allocation-and-review,E4,,,,
+52,49,Subtask,E4-S2-T3 · Add search and filters,"Make the lot's applicant rows searchable and filterable, and verify the lot detail shows night load separately from daytime load.
+
+Story: E4-S2 · Inspect lot occupancy and applicants",,,Done,parkpermit,feature-allocation-and-review,E4,,,,
+53,44,Story,E4-S3 · Check accessibility on lot detail,"As the admin, accessibility is confirmed per lot.
+
+h3. Acceptance criteria
+* Panel shows accessible bays vs holders placed per vehicle pool.
+* Green tick only when every holder in the term is in an accessible bay or has an open decision.
+
+*UAT:* 4 · *Epic:* E4 · Allocation review
+Source: docs/backlog/features/02-allocation-and-review/epics/E4-allocation-review/stories/E4-S3-check-accessibility-on-lot-detail/README.md",2,,Done,parkpermit,feature-allocation-and-review,E4,uat-4,,,
+54,53,Subtask,E4-S3-T1 · Provide accessible-pool counts,"Expose dedicated capacity and placed holder counts for car and bike pools, together with the term-level open decision information.
+
+Story: E4-S3 · Check accessibility on lot detail",,,Done,parkpermit,feature-allocation-and-review,E4,,,,
+55,53,Subtask,E4-S3-T2 · Display accessibility confirmation,"Show accessible bays used versus available for each pool and apply the PRD rule for the term's confirmation indicator.
+
+Story: E4-S3 · Check accessibility on lot detail",,,Done,parkpermit,feature-allocation-and-review,E4,,,,
+56,53,Subtask,E4-S3-T3 · Verify the confirmation states,"Check the indicator when holders are placed, awaiting a decision, or lack both an accessible placement and an open decision.
+
+Story: E4-S3 · Check accessibility on lot detail",,,Done,parkpermit,feature-allocation-and-review,E4,,,,
+57,44,Story,E4-S4 · Copy a placement reason,"As the admin, I can copy a shareable reason.
+
+h3. Acceptance criteria
+* Copy button per row.
+* Text contains no other applicant's data.
+
+*UAT:* all · *Epic:* E4 · Allocation review
+Source: docs/backlog/features/02-allocation-and-review/epics/E4-allocation-review/stories/E4-S4-copy-a-placement-reason/README.md",2,,Done,parkpermit,feature-allocation-and-review,E4,uat-all,,,
+58,57,Subtask,E4-S4-T1 · Add a copy action to each row,"Provide a keyboard-operable button that copies the row's shareable reason.
+
+Story: E4-S4 · Copy a placement reason",,,Done,parkpermit,feature-allocation-and-review,E4,,,,
+59,57,Subtask,E4-S4-T2 · Show copy feedback,"Report the result of the copy action and verify feedback is available to assistive technology.
+
+Story: E4-S4 · Copy a placement reason",,,Done,parkpermit,feature-allocation-and-review,E4,,,,
+60,57,Subtask,E4-S4-T3 · Verify the copied content,"Confirm the clipboard text matches the selected reason and contains only information about that applicant.
+
+Story: E4-S4 · Copy a placement reason",,,Done,parkpermit,feature-allocation-and-review,E4,,,,
+61,,Epic,E5 · Decision list,"Decisions and finalization: Resolve exceptions, move applicants, approve lots, and finalize a term.
+
+*Stories:* 2 · *Story points:* 6
+* E5-S1 · List applicants needing a decision (3 SP)
+* E5-S2 · Resolve applicant decisions (3 SP)
+
+Source: docs/backlog/features/03-decisions-and-finalization/epics/E5-decision-list/README.md",,E5 · Decision list,Done,parkpermit,feature-decisions-and-finalization,E5,,,,
+62,61,Story,E5-S1 · List applicants needing a decision,"As the admin, I see a short list of applicants needing a decision.
+
+h3. Acceptance criteria
+* List shows everyone with `NEEDS_DECISION`, `NO_LONGER_ON_CAMPUS`, or accessibility unmet first.
+* Filters by flag and lot.
+* Count shown on dashboard.
+
+*UAT:* 2, 4, 6, 7 · *Epic:* E5 · Decision list
+Source: docs/backlog/features/03-decisions-and-finalization/epics/E5-decision-list/stories/E5-S1-list-applicants-needing-a-decision/README.md",3,,Done,parkpermit,feature-decisions-and-finalization,E5,uat-2,uat-4,uat-6,uat-7
+63,62,Subtask,E5-S1-T1 · Derive the open decision list,"Include unresolved flagged applicants and prioritize unmet accessibility needs.
+
+Story: E5-S1 · List applicants needing a decision",,,Done,parkpermit,feature-decisions-and-finalization,E5,,,,
+64,62,Subtask,E5-S1-T2 · Add decision list filters,"Let the admin filter the list by lot and flag and verify that the filters work together.
+
+Story: E5-S1 · List applicants needing a decision",,,Done,parkpermit,feature-decisions-and-finalization,E5,,,,
+65,62,Subtask,E5-S1-T3 · Show the dashboard decision count,"Display the open decision total and verify it agrees with the unfiltered queue.
+
+Story: E5-S1 · List applicants needing a decision",,,Done,parkpermit,feature-decisions-and-finalization,E5,,,,
+66,61,Story,E5-S2 · Resolve applicant decisions,"As the admin, I resolve a decision.
+
+h3. Acceptance criteria
+* Actions: accept suggestion, move, keep unplaced (waitlist), confirm exclusion, reinstate inactive.
+* Each needs a note and writes to the audit log.
+* Resolved items leave the list.
+
+*UAT:* 6 · *Epic:* E5 · Decision list
+Source: docs/backlog/features/03-decisions-and-finalization/epics/E5-decision-list/stories/E5-S2-resolve-applicant-decisions/README.md",3,,Done,parkpermit,feature-decisions-and-finalization,E5,uat-6,,,
+67,66,Subtask,E5-S2-T1 · Connect decision actions,"Support accepting a suggestion, moving, waitlisting, confirming exclusion, and reinstating an inactive applicant through the applicable engine operation.
+
+Story: E5-S2 · Resolve applicant decisions",,,Done,parkpermit,feature-decisions-and-finalization,E5,,,,
+68,66,Subtask,E5-S2-T2 · Record the resolution and note,"Require a note and save the new placement or applicant state with its audit event.
+
+Story: E5-S2 · Resolve applicant decisions",,,Done,parkpermit,feature-decisions-and-finalization,E5,,,,
+69,66,Subtask,E5-S2-T3 · Refresh the decision list,"Remove resolved items, keep reinstated applicants awaiting placement, and verify the inactive-applicant workflow.
+
+Story: E5-S2 · Resolve applicant decisions",,,Done,parkpermit,feature-decisions-and-finalization,E5,,,,
+70,,Epic,E6 · Move with live checks,"Decisions and finalization: Resolve exceptions, move applicants, approve lots, and finalize a term.
+
+*Stories:* 3 · *Story points:* 10
+* E6-S1 · Preview a placement move (5 SP)
+* E6-S2 · Validate and save a move (3 SP)
+* E6-S3 · Undo the last move (2 SP)
+
+Source: docs/backlog/features/03-decisions-and-finalization/epics/E6-move-with-live-checks/README.md",,E6 · Move with live checks,In Progress,parkpermit,feature-decisions-and-finalization,E6,,,,
+71,70,Story,E6-S1 · Preview a placement move,"As the admin, I move an applicant and see checks update before saving.
+
+h3. Acceptance criteria
+* Selecting a target lot shows before/after peak per shift for source and target within 500 ms.
+* Warnings for ≥ 90%.
+* Red for > 100%.
+
+*UAT:* 2, 3 · *Epic:* E6 · Move with live checks
+Source: docs/backlog/features/03-decisions-and-finalization/epics/E6-move-with-live-checks/stories/E6-S1-preview-a-placement-move/README.md",5,,In Progress,parkpermit,feature-decisions-and-finalization,E6,uat-2,uat-3,,
+72,71,Subtask,E6-S1-T1 · Expose move preview results,"Use the engine preview to return the current and proposed source and target occupancy without saving the move.
+
+Story: E6-S1 · Preview a placement move",,,Done,parkpermit,feature-decisions-and-finalization,E6,,,,
+73,71,Subtask,E6-S1-T2 · Show live occupancy changes,"Refresh per-shift comparisons when the target changes. Show a risk warning at 90% or higher and an over-capacity state above 100%.
+
+Story: E6-S1 · Preview a placement move",,,Done,parkpermit,feature-decisions-and-finalization,E6,,,,
+74,71,Subtask,E6-S1-T3 · Verify responsiveness,"Measure target selection to preview display against the 500 ms requirement and check handling of rapid target changes.
+
+Story: E6-S1 · Preview a placement move",,,To Do,parkpermit,feature-decisions-and-finalization,E6,,,,
+75,70,Story,E6-S2 · Validate and save a move,"As the admin, rule-breaking moves are blocked or need a reason.
+
+h3. Acceptance criteria
+* Moving a non-holder into an accessible bay, or exceeding accessible bays, is blocked with an explanation.
+* Exceeding general capacity requires an override reason.
+* Moving an approved lot's applicant reopens that lot's approval.
+
+*UAT:* 4 · *Epic:* E6 · Move with live checks
+Source: docs/backlog/features/03-decisions-and-finalization/epics/E6-move-with-live-checks/stories/E6-S2-validate-and-save-a-move/README.md",3,,Done,parkpermit,feature-decisions-and-finalization,E6,uat-4,,,
+76,75,Subtask,E6-S2-T1 · Enforce accessible-bay rules on save,"Recheck the move on the server and return an explanation if the target would oversell accessible bays or assign one to a non-holder.
+
+Story: E6-S2 · Validate and save a move",,,Done,parkpermit,feature-decisions-and-finalization,E6,,,,
+77,75,Subtask,E6-S2-T2 · Require a general-capacity override reason,"Collect the reason when a move exceeds 100% of general capacity and verify the server rejects a missing reason.
+
+Story: E6-S2 · Validate and save a move",,,Done,parkpermit,feature-decisions-and-finalization,E6,,,,
+78,75,Subtask,E6-S2-T3 · Persist the move and reopen approval,"Check the expected allocation version, save the placement and audit event, and reopen any affected lot approvals.
+
+Story: E6-S2 · Validate and save a move",,,Done,parkpermit,feature-decisions-and-finalization,E6,,,,
+79,70,Story,E6-S3 · Undo the last move,"As the admin, I can undo my last move.
+
+h3. Acceptance criteria
+* Undo restores previous placement and occupancy.
+* Audit log records both.
+
+*UAT:* — · *Epic:* E6 · Move with live checks
+Source: docs/backlog/features/03-decisions-and-finalization/epics/E6-move-with-live-checks/stories/E6-S3-undo-the-last-move/README.md",2,,Done,parkpermit,feature-decisions-and-finalization,E6,,,,
+80,79,Subtask,E6-S3-T1 · Restore the previous placement,"Use the latest move's recorded before-state and recheck occupancy and placement rules before saving the restoration.
+
+Story: E6-S3 · Undo the last move",,,Done,parkpermit,feature-decisions-and-finalization,E6,,,,
+81,79,Subtask,E6-S3-T2 · Record the undo,"Persist the restored placement, updated occupancy and approvals, and a separate audit event for the undo.
+
+Story: E6-S3 · Undo the last move",,,Done,parkpermit,feature-decisions-and-finalization,E6,,,,
+82,79,Subtask,E6-S3-T3 · Verify placement and occupancy restoration,"Exercise the undo action and confirm the previous placement and occupancy return while both events remain visible in the audit log.
+
+Story: E6-S3 · Undo the last move",,,Done,parkpermit,feature-decisions-and-finalization,E6,,,,
+83,,Epic,"E7 · Approve, finalize, export","Decisions and finalization: Resolve exceptions, move applicants, approve lots, and finalize a term.
+
+*Stories:* 3 · *Story points:* 9
+* E7-S1 · Approve an allocation lot (3 SP)
+* E7-S2 · Finalize the term and export (3 SP)
+* E7-S3 · Audit term changes (3 SP)
+
+Source: docs/backlog/features/03-decisions-and-finalization/epics/E7-approve-finalize-export/README.md",,"E7 · Approve, finalize, export",In Progress,parkpermit,feature-decisions-and-finalization,E7,,,,
+84,83,Story,E7-S1 · Approve an allocation lot,"As the admin, I approve a lot.
+
+h3. Acceptance criteria
+* Approve disabled while lot has unresolved decisions or exceeds 100% without override.
+* Approval timestamped.
+
+*UAT:* — · *Epic:* E7 · Approve, finalize, export
+Source: docs/backlog/features/03-decisions-and-finalization/epics/E7-approve-finalize-export/stories/E7-S1-approve-an-allocation-lot/README.md",3,,In Progress,parkpermit,feature-decisions-and-finalization,E7,,,,
+85,84,Subtask,E7-S1-T1 · Check lot eligibility for approval,"Reject approval while the lot has open decisions or exceeds general capacity without a recorded override.
+
+Story: E7-S1 · Approve an allocation lot",,,In Progress,parkpermit,feature-decisions-and-finalization,E7,,,,
+86,84,Subtask,E7-S1-T2 · Save the approval,"Persist the administrator's approval and timestamp and write its audit event.
+
+Story: E7-S1 · Approve an allocation lot",,,In Progress,parkpermit,feature-decisions-and-finalization,E7,,,,
+87,84,Subtask,E7-S1-T3 · Show approval eligibility and state,"Disable approval when the lot is ineligible, show the reason, and verify the UI reflects the saved state.
+
+Story: E7-S1 · Approve an allocation lot",,,In Progress,parkpermit,feature-decisions-and-finalization,E7,,,,
+88,83,Story,E7-S2 · Finalize the term and export,"As the admin, I finalize the term and export.
+
+h3. Acceptance criteria
+* Finalize only when all 5 lots are approved.
+* Export CSV with applicant id, lot, bay type, shift, choice rank, status, reason.
+* Term becomes read-only.
+
+*UAT:* — · *Epic:* E7 · Approve, finalize, export
+Source: docs/backlog/features/03-decisions-and-finalization/epics/E7-approve-finalize-export/stories/E7-S2-finalize-the-term-and-export/README.md",3,,In Progress,parkpermit,feature-decisions-and-finalization,E7,,,,
+89,88,Subtask,E7-S2-T1 · Require approval of all five lots,"Allow the administrator to finalize only once all five lots are approved.
+
+Story: E7-S2 · Finalize the term and export",,,In Progress,parkpermit,feature-decisions-and-finalization,E7,,,,
+90,88,Subtask,E7-S2-T2 · Enforce read-only finalized terms,"Freeze the term and verify writes are rejected after finalization.
+
+Story: E7-S2 · Finalize the term and export",,,In Progress,parkpermit,feature-decisions-and-finalization,E7,,,,
+91,88,Subtask,E7-S2-T3 · Export the allocation CSV,"Export applicant ID, lot, bay type, shift, choice rank, status, and reason and verify the output against a finalized synthetic term.
+
+Story: E7-S2 · Finalize the term and export",,,In Progress,parkpermit,feature-decisions-and-finalization,E7,,,,
+92,83,Story,E7-S3 · Audit term changes,"As the admin, every change is audited.
+
+h3. Acceptance criteria
+* Audit log lists upload, run, move, override, decision, approve and finalize events with time and before/after values.
+
+*UAT:* — · *Epic:* E7 · Approve, finalize, export
+Source: docs/backlog/features/03-decisions-and-finalization/epics/E7-approve-finalize-export/stories/E7-S3-audit-term-changes/README.md",3,,In Progress,parkpermit,feature-decisions-and-finalization,E7,,,,
+93,92,Subtask,E7-S3-T1 · Capture workflow events,"Write audit entries for upload, run, move, override, decision, approval, and finalization.
+
+Story: E7-S3 · Audit term changes",,,In Progress,parkpermit,feature-decisions-and-finalization,E7,,,,
+94,92,Subtask,E7-S3-T2 · Save timestamps and changed values,"Store before and after values where the action changes term or placement state.
+
+Story: E7-S3 · Audit term changes",,,In Progress,parkpermit,feature-decisions-and-finalization,E7,,,,
+95,92,Subtask,E7-S3-T3 · Show and verify term history,"List the events in the audit view and confirm a synthetic term's actions can be traced in order.
+
+Story: E7-S3 · Audit term changes",,,In Progress,parkpermit,feature-decisions-and-finalization,E7,,,,
+96,,Epic,E8 · Synthetic data and UAT,"Quality and delivery: Verify the MVP with synthetic data and deliver reviewed builds.
+
+*Stories:* 3 · *Story points:* 9
+* E8-S1 · Generate synthetic UAT data (3 SP)
+* E8-S2 · Automate the seven UAT cases (3 SP)
+* E8-S3 · Load two terms of history (3 SP)
+
+Source: docs/backlog/features/04-quality-and-delivery/epics/E8-synthetic-data-and-uat/README.md",,E8 · Synthetic data and UAT,In Progress,parkpermit,feature-quality-and-delivery,E8,,,,
+97,96,Story,E8-S1 · Generate synthetic UAT data,"As the team, we generate synthetic CSVs covering every UAT case.
+
+h3. Acceptance criteria
+* Seeded generator produces ~180 applicants and 5 lots.
+* At least one lot oversubscribed.
+* Named fixture rows for UAT-1..7 (see §8).
+* No real names.
+
+*UAT:* all · *Epic:* E8 · Synthetic data and UAT
+Source: docs/backlog/features/04-quality-and-delivery/epics/E8-synthetic-data-and-uat/stories/E8-S1-generate-synthetic-uat-data/README.md",3,,Done,parkpermit,feature-quality-and-delivery,E8,uat-all,,,
+98,97,Subtask,E8-S1-T1 · Verify the seeded sample,"Check repeatable generation for about 180 synthetic applicants and five lots.
+
+Story: E8-S1 · Generate synthetic UAT data",,,Done,parkpermit,feature-quality-and-delivery,E8,,,,
+99,97,Subtask,E8-S1-T2 · Verify fixture coverage,"Confirm fixture rows map to all seven UAT cases and at least one lot is oversubscribed in a vehicle and shift window.
+
+Story: E8-S1 · Generate synthetic UAT data",,,Done,parkpermit,feature-quality-and-delivery,E8,,,,
+100,97,Subtask,E8-S1-T3 · Verify the data manifest,"Run the manifest check and confirm generated fixture and sample files match the recorded hashes.
+
+Story: E8-S1 · Generate synthetic UAT data",,,Done,parkpermit,feature-quality-and-delivery,E8,,,,
+101,96,Story,E8-S2 · Automate the seven UAT cases,"As the team, UAT is scripted and repeatable.
+
+h3. Acceptance criteria
+* `check-uat` runs the engine on the fixture and asserts each UAT expectation.
+* Result table in the PR.
+
+*UAT:* all · *Epic:* E8 · Synthetic data and UAT
+Source: docs/backlog/features/04-quality-and-delivery/epics/E8-synthetic-data-and-uat/stories/E8-S2-automate-the-seven-uat-cases/README.md",3,,In Progress,parkpermit,feature-quality-and-delivery,E8,uat-all,,,
+102,101,Subtask,E8-S2-T1 · Assert expected fixture results,"Run the engine on the fixture and add explicit assertions for UAT-1 through UAT-7.
+
+Story: E8-S2 · Automate the seven UAT cases",,,Done,parkpermit,feature-quality-and-delivery,E8,,,,
+103,101,Subtask,E8-S2-T2 · Verify the UAT command,"Connect the assertions to `npm run uat` and verify a failing expectation fails the command.
+
+Story: E8-S2 · Automate the seven UAT cases",,,Done,parkpermit,feature-quality-and-delivery,E8,,,,
+104,101,Subtask,E8-S2-T3 · Document the acceptance run,"Use the check-uat workflow to produce the seven-case result table for the PR.
+
+Story: E8-S2 · Automate the seven UAT cases",,,In Progress,parkpermit,feature-quality-and-delivery,E8,,,,
+105,96,Story,E8-S3 · Load two terms of history,"As the admin, I have two terms of synthetic history in the database: applications with typical hours, lots, accessibility permit records without medical details, past permit use, hourly occupancy, the previous waitlist and the campus rules.
+
+h3. Acceptance criteria
+* A seeded generator produces two terms with stable applicant ids; the previous term is allocated by the real engine and its permits, usage, hourly occupancy and waitlist derive from that result.
+* The brief's known data issues are present and checked: ""varies"" hours, the same lot for every choice, permits held by people no longer on campus, occupancy counts that include visitors and contractors.
+* One command loads everything into MongoDB through the app's services; the previous term's finalized placements equal its issued permits.
+* Accessibility records hold only holder, permit type, validity and issuer; history is context only and never read by the engine.
+* The lot page shows the previous term's hourly occupancy, labelled as including visitors and contractors.
+
+*UAT:* all · *Epic:* E8 · Synthetic data and UAT
+Source: docs/backlog/features/04-quality-and-delivery/epics/E8-synthetic-data-and-uat/stories/E8-S3-load-two-terms-of-history/README.md",3,,In Progress,parkpermit,feature-quality-and-delivery,E8,uat-all,,,
+106,105,Subtask,E8-S3-T1 · Generate the two-term dataset,"Generate Autumn 2026 and Spring 2027 in `data/samples/two-terms` (seed 2026) with the real engine, inject the known issues, and validate keys, rules, issues and UAT coverage with `npm run check:two-terms`.
+
+Story: E8-S3 · Load two terms of history",,,In Progress,parkpermit,feature-quality-and-delivery,E8,,,,
+107,105,Subtask,E8-S3-T2 · Package a reusable synthetic-data kit,"Ship the `synthetic-data-kit` skill: a dependency-free library (seeded random streams, time, CSV, integrity checks, manifest, invented names) and a runnable template that other projects can copy.
+
+Story: E8-S3 · Load two terms of history",,,In Progress,parkpermit,feature-quality-and-delivery,E8,,,,
+108,105,Subtask,E8-S3-T3 · Store history in MongoDB and show it,"Add history collections and `npm run seed:two-terms`, which replays the previous term through upload, run, decisions, approval and finalize; serve `GET /api/history` and show past hourly occupancy on the lot page.
+
+Story: E8-S3 · Load two terms of history",,,In Progress,parkpermit,feature-quality-and-delivery,E8,,,,
+109,105,Subtask,E8-S3-T4 · Load the history into production,"Run `npm run seed:two-terms` against the production database once the code is deployed, and confirm both terms appear in the app.
+
+Story: E8-S3 · Load two terms of history",,,To Do,parkpermit,feature-quality-and-delivery,E8,,,,
+110,,Epic,E9 · CI/CD,"Quality and delivery: Verify the MVP with synthetic data and deliver reviewed builds.
+
+*Stories:* 2 · *Story points:* 8
+* E9-S1 · Gate changes with CI (3 SP)
+* E9-S2 · Deploy main to the cloud (5 SP)
+
+Source: docs/backlog/features/04-quality-and-delivery/epics/E9-ci-cd/README.md",,E9 · CI/CD,Done,parkpermit,feature-quality-and-delivery,E9,,,,
+111,110,Story,E9-S1 · Gate changes with CI,"As the team, every PR is linted, tested and built.
+
+h3. Acceptance criteria
+* Workflow per CICD.md.
+* PR blocked on failure.
+* Engine coverage ≥ 90%.
+
+*UAT:* — · *Epic:* E9 · CI/CD
+Source: docs/backlog/features/04-quality-and-delivery/epics/E9-ci-cd/stories/E9-S1-gate-changes-with-ci/README.md",3,,Done,parkpermit,feature-quality-and-delivery,E9,,,,
+112,111,Subtask,E9-S1-T1 · Run automated checks for pull requests,"Configure lint, server and client tests, UAT, secret scanning, and the synthetic data manifest check in GitHub Actions.
+
+Story: E9-S1 · Gate changes with CI",,,Done,parkpermit,feature-quality-and-delivery,E9,,,,
+113,111,Subtask,E9-S1-T2 · Enforce coverage and build gates,"Require at least 90% engine coverage and verify the client and server build jobs run and report failures.
+
+Story: E9-S1 · Gate changes with CI",,,Done,parkpermit,feature-quality-and-delivery,E9,,,,
+114,111,Subtask,E9-S1-T3 · Require passing checks on main,"Configure branch protection so a pull request with failing required checks cannot merge.
+
+Story: E9-S1 · Gate changes with CI",,,Done,parkpermit,feature-quality-and-delivery,E9,,,,
+115,110,Story,E9-S2 · Deploy main to the cloud,"As the team, every green push to `main` deploys to the chosen cloud (AWS or Azure) and is published with release notes, and nothing else can deploy.
+
+h3. Acceptance criteria
+* A push to `main` deploys only after every CI check passes: to AWS (client on S3 + CloudFront, API on API Gateway + Lambda) or to Azure (one App Service serving the API and client), chosen by the `DEPLOY_TARGET` repository variable.
+* No other branch, tag or manual run can deploy: workflow guard, `production` environment restricted to `main`, and an AWS role or Azure managed identity that trusts only that environment.
+* After each deploy, smoke checks confirm `/api/health` returns 200 and the sign-in page loads.
+* Every push to `main` publishes a GitHub Release `vX.Y.Z` with notes generated from its commits; branch pushes get a notes preview.
+* No long-lived cloud keys in GitHub (OIDC only); app secrets live in AWS Secrets Manager or the App Service settings.
+
+*UAT:* — · *Epic:* E9 · CI/CD
+Source: docs/backlog/features/04-quality-and-delivery/epics/E9-ci-cd/stories/E9-S2-deploy-main-to-the-cloud/README.md",5,,Done,parkpermit,feature-quality-and-delivery,E9,,,,
+116,115,Subtask,E9-S2-T1 · Deploy green main builds,"After CI passes on `main`, upload the Lambda bundle, deploy `infra/app.yml` with CloudFormation, and publish the client build to S3 behind CloudFront.
+
+Story: E9-S2 · Deploy main to the cloud",,,Done,parkpermit,feature-quality-and-delivery,E9,,,,
+117,115,Subtask,E9-S2-T2 · Restrict deployment to main,"Guard the deploy workflow to `main`, limit the `production` environment to the `main` branch, and trust only that environment's OIDC tokens in the AWS deploy role.
+
+Story: E9-S2 · Deploy main to the cloud",,,Done,parkpermit,feature-quality-and-delivery,E9,,,,
+118,115,Subtask,E9-S2-T3 · Check deployed services,"After each deploy, smoke-check the API health endpoint and the sign-in page on the live site (CloudFront on AWS, the App Service URL on Azure), and fail the run if either does not respond.
+
+Story: E9-S2 · Deploy main to the cloud",,,Done,parkpermit,feature-quality-and-delivery,E9,,,,
+119,115,Subtask,E9-S2-T4 · Publish release notes for every push,"Generate notes from Conventional Commits on every push: a preview in the CI summary on branches, and a tagged GitHub Release after each successful `main` deploy.
+
+Story: E9-S2 · Deploy main to the cloud",,,Done,parkpermit,feature-quality-and-delivery,E9,,,,
+120,115,Subtask,E9-S2-T5 · Add Azure as a deployment target,"Deploy `main` to one Azure App Service (Node 22) serving the API and the React build from one origin, provisioned with Bicep, reached through GitHub OIDC and a managed identity, and selected with `DEPLOY_TARGET=azure`; smoke-test the bundle in CI and the live site after each deploy.
+
+Story: E9-S2 · Deploy main to the cloud",,,Done,parkpermit,feature-quality-and-delivery,E9,,,,

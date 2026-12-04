@@ -1,6 +1,6 @@
 # E8-S2 · Automate the seven UAT cases
 
-[E8 · Synthetic data and UAT](../../README.md) · [PRD epic](../../../../../../../PRD.md#e8--synthetic-data-and-uat-6-sp)
+[E8 · Synthetic data and UAT](../../README.md) · [PRD epic](../../../../../../../PRD.md#e8--synthetic-data-and-uat-9-sp)
 
 As the team, UAT is scripted and repeatable.
 
