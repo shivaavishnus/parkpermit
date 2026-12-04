@@ -18,7 +18,7 @@ export function useTerms() {
 
 export function useCreateTerm() {
   return useMutation({
-    mutationFn: ({ name }) => apiPost('/terms', { name }),
+    mutationFn: (body) => apiPost('/terms', body),
   });
 }
 

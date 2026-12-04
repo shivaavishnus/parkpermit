@@ -61,12 +61,24 @@ function SavedTerms() {
 /** Landing page after sign-in (E1-S1-T3): saved terms, or start a new one and upload its data. */
 export function DashboardPage() {
   const [name, setName] = useState('');
+  const [fromTermId, setFromTermId] = useState('');
+  const [startsOn, setStartsOn] = useState('');
+  const [endsOn, setEndsOn] = useState('');
   const createTerm = useCreateTerm();
+  const { data: saved } = useTerms();
   const navigate = useNavigate();
 
   function handleSubmit(event) {
     event.preventDefault();
-    createTerm.mutate({ name }, { onSuccess: (term) => navigate(`/terms/${term.id}/upload`) });
+    createTerm.mutate(
+      {
+        name,
+        ...(fromTermId ? { fromTermId } : {}),
+        ...(startsOn ? { startsOn } : {}),
+        ...(endsOn ? { endsOn } : {}),
+      },
+      { onSuccess: (term) => navigate(`/terms/${term.id}/upload`) },
+    );
   }
 
   return (
@@ -91,6 +103,47 @@ export function DashboardPage() {
             <span className="field-hint">
               You can upload data and re-run the allocation any time before finalizing.
             </span>
+          </div>
+          <div className="field">
+            <label htmlFor="from-term">Start from a previous term (optional)</label>
+            <select
+              id="from-term"
+              className="input"
+              value={fromTermId}
+              onChange={(event) => setFromTermId(event.target.value)}
+            >
+              <option value="">No — upload lots.csv</option>
+              {(saved?.items ?? []).map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+            <span className="field-hint">
+              Copies its lots and compares applicants, waitlist and permits with it.
+            </span>
+          </div>
+          <div className="lot-edit-grid">
+            <div className="field">
+              <label htmlFor="starts-on">Starts on</label>
+              <input
+                id="starts-on"
+                className="input"
+                type="date"
+                value={startsOn}
+                onChange={(event) => setStartsOn(event.target.value)}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="ends-on">Ends on</label>
+              <input
+                id="ends-on"
+                className="input"
+                type="date"
+                value={endsOn}
+                onChange={(event) => setEndsOn(event.target.value)}
+              />
+            </div>
           </div>
           {createTerm.isError && (
             <p role="alert" className="alert alert-error">

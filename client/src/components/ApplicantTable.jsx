@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useMemo, useRef, useState } from 'react';
 import { SHIFT_LABELS, STATUS_LABELS, TYPE_LABELS, ordinal } from '../lib/labels.js';
 import { FLAG_INFO, FlagChip } from './FlagChip.jsx';
@@ -148,7 +149,9 @@ export function ApplicantTable({ termId, placements, readOnly = false }) {
                 className={placement.status === 'suggested' ? 'row-suggested' : undefined}
               >
                 <td className="col-nowrap">
-                  <span className="mono">{placement.appId}</span>
+                  <Link className="mono" to={`/applicants/${placement.appId}`}>
+                    {placement.appId}
+                  </Link>
                   <br />
                   <span className="muted">{TYPE_LABELS[placement.type] ?? placement.type}</span>
                 </td>

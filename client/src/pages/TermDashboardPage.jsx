@@ -201,6 +201,15 @@ export function TermDashboardPage() {
           <ErrorState message={undo.error.message} />
         </div>
       )}
+      {data.stale && (
+        <div className="banner tone-risk" role="status" style={{ marginBottom: 'var(--space-4)' }}>
+          <Icon name="alert-triangle" />
+          <span>Lots were edited after this proposal was run. Re-run to use the new capacity.</span>
+          <Link className="btn btn-secondary btn-sm" to={`/terms/${termId}/upload`}>
+            Re-run
+          </Link>
+        </div>
+      )}
       <FinalizePanel termId={termId} data={data} lots={lots} approved={approved} />
       {data.termStatus !== 'finalized' && (
         <AttentionBanner lots={lots} summary={data.summary} termId={termId} />

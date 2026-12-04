@@ -61,6 +61,18 @@ function TermNav({ termId }) {
             </NavLink>
           </li>
           <li>
+            <NavLink className="nav-link" to={`${base}/lots`}>
+              <Icon name="parking" />
+              Lots
+            </NavLink>
+          </li>
+          <li>
+            <NavLink className="nav-link" to={`${base}/carry-over`}>
+              <Icon name="inbox" />
+              Carry-over
+            </NavLink>
+          </li>
+          <li>
             <NavLink className="nav-link" to={`${base}/audit`}>
               <Icon name="history" />
               Audit log
@@ -142,7 +154,25 @@ export function AppLayout() {
             <li>
               <NavLink end className="nav-link" to="/">
                 <Icon name="plus" />
-                New term
+                Terms
+              </NavLink>
+            </li>
+            <li>
+              <NavLink className="nav-link" to="/history">
+                <Icon name="history" />
+                History
+              </NavLink>
+            </li>
+            <li>
+              <NavLink className="nav-link" to="/data-sources">
+                <Icon name="upload" />
+                Data sources
+              </NavLink>
+            </li>
+            <li>
+              <NavLink className="nav-link" to="/rules">
+                <Icon name="file" />
+                Campus rules
               </NavLink>
             </li>
           </ul>

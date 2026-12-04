@@ -1912,3 +1912,28 @@ td .flag-chip {
 .campus {
   align-items: start;
 }
+
+/* ---------- Detail lists (history) ---------- */
+.detail-list {
+  display: grid;
+  grid-template-columns: minmax(7rem, max-content) 1fr;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+.detail-list dt {
+  color: var(--muted);
+  font-weight: 700;
+}
+.detail-list dd {
+  margin: 0;
+}
+.lot-edit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: var(--space-3);
+}
+@media (max-width: 480px) {
+  .detail-list {
+    grid-template-columns: 1fr;
+  }
+}
