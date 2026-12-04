@@ -30,9 +30,13 @@ const permitSchema = new Schema({
   lotId: { type: String, required: true },
   vehicle: { type: String, required: true },
   bayType: { type: String, required: true, enum: ['general', 'accessible'] },
-  validFrom: { type: String, required: true },
-  validTo: { type: String, required: true },
-  status: { type: String, required: true },
+  validFrom: { type: String, default: '' },
+  validTo: { type: String, default: '' },
+  status: { type: String, required: true, enum: ['active', 'cancelled'] },
+  /** `finalize` when the app created it, `import` when loaded from records. */
+  source: { type: String, default: 'import' },
+  cancelledAt: { type: Date, default: null },
+  cancelNote: { type: String, default: '' },
 });
 permitSchema.index({ termId: 1, permitId: 1 }, { unique: true });
 permitSchema.index({ termId: 1, appId: 1 });
@@ -83,6 +87,7 @@ const waitlistEntrySchema = new Schema({
   addedOn: { type: String, required: true },
   reason: { type: String, required: true },
   statusAtTermEnd: { type: String, required: true },
+  source: { type: String, default: 'import' },
 });
 waitlistEntrySchema.index({ termId: 1, appId: 1 }, { unique: true });
 export const WaitlistEntry = model('WaitlistEntry', waitlistEntrySchema);
@@ -96,3 +101,17 @@ const campusRulesSchema = new Schema(
   { timestamps: true },
 );
 export const CampusRules = model('CampusRules', campusRulesSchema);
+
+/** One run of an import or feed, for the Data sources page (E10-S6). */
+const importRunSchema = new Schema({
+  source: { type: String, required: true, enum: ['gate-counts', 'accessibility-records'] },
+  via: { type: String, required: true, enum: ['admin', 'feed', 'seed'] },
+  at: { type: Date, required: true },
+  rowsRead: { type: Number, required: true },
+  stored: { type: Number, required: true },
+  rejected: { type: Number, required: true },
+  problems: { type: [Schema.Types.Mixed], default: [] },
+  droppedColumns: { type: [String], default: [] },
+});
+importRunSchema.index({ source: 1, at: -1 });
+export const ImportRun = model('ImportRun', importRunSchema);

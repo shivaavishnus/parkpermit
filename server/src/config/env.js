@@ -13,6 +13,8 @@ export const env = {
   trustProxy: Number(process.env.TRUST_PROXY ?? 0),
   /** Built client to serve from this process (Azure App Service); empty = API only. */
   clientDir: process.env.CLIENT_DIR ?? '',
+  /** Shared key for the gate-count feed (E10-S6); the feed is off when empty. */
+  feedKey: process.env.FEED_KEY ?? '',
 };
 
 if (env.nodeEnv === 'production' && env.jwtSecret === 'change-me') {

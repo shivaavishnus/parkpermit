@@ -76,3 +76,4 @@ export const apiHref = (path) => new URL(`${API_URL}${path}`, window.location.or
 
 export const apiGet = (path, query) => request(path, { query });
 export const apiPost = (path, body, query) => request(path, { method: 'POST', body, query });
+export const apiPut = (path, body) => request(path, { method: 'PUT', body });

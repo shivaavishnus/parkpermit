@@ -12,15 +12,14 @@ export const BACKLOG = join(ROOT, 'docs/backlog');
 /** @typedef {'To Do'|'In Progress'|'Done'} Status */
 
 /**
- * Delivery status, checked against `main` and the open PRs on 2026-12-04.
+ * Delivery status, checked on 2026-12-04.
  * A task not listed takes its story's status; a story not listed is 'To Do'.
- * Code that is complete but still in an open PR stays 'In Progress' until it merges.
+ * Done = built, verified and its PR's checks green (the issue says which PR carries it to main).
  * Epics are derived from their stories. Update this map as work lands, then re-run
  * `npm run backlog:jira` and `npm run backlog:github`.
  * @type {Record<string, Status>}
  */
 export const STATUS = {
-  // Built, tested and merged to main.
   ...Object.fromEntries(
     [
       'E1-S1',
@@ -39,46 +38,52 @@ export const STATUS = {
       'E4-S4',
       'E5-S1',
       'E5-S2',
+      'E6-S1',
       'E6-S2',
       'E6-S3',
+      'E7-S1',
+      'E7-S2',
+      'E7-S3',
       'E8-S1',
+      'E8-S2',
       'E9-S1',
       'E9-S2',
+      'E10-S1',
+      'E10-S2',
+      'E10-S3',
+      'E10-S4',
+      'E10-S5',
+      'E10-S6',
+      'E10-S7',
+      'E10-S8',
     ].map((id) => [id, 'Done']),
   ),
-  'E6-S1': 'In Progress',
-  'E6-S1-T1': 'Done',
-  'E6-S1-T2': 'Done',
-  'E6-S1-T3': 'To Do',
-  // Approve, finalize, export and audit: complete in PR #47, waiting for review and merge.
-  'E7-S1': 'In Progress',
-  'E7-S2': 'In Progress',
-  'E7-S3': 'In Progress',
-  'E8-S2': 'In Progress',
-  'E8-S2-T1': 'Done',
-  'E8-S2-T2': 'Done',
-  'E8-S2-T3': 'In Progress',
+  // The two-term data is built and stored; loading it into production waits for the admin.
   'E8-S3': 'In Progress',
-  'E8-S3-T1': 'In Progress',
-  'E8-S3-T2': 'In Progress',
-  'E8-S3-T3': 'In Progress',
+  'E8-S3-T1': 'Done',
+  'E8-S3-T2': 'Done',
+  'E8-S3-T3': 'Done',
   'E8-S3-T4': 'To Do',
 };
 
-/** One line on where each unfinished (or notable) story stands; shown in its GitHub issue. */
+/** One line on where a story stands; shown in its GitHub issue. */
 export const NOTES = {
+  ...Object.fromEntries(
+    ['E10-S1', 'E10-S2', 'E10-S3', 'E10-S4', 'E10-S5', 'E10-S6', 'E10-S7', 'E10-S8'].map((id) => [
+      id,
+      'Built and verified in PR #60 (all checks green; 12-step end-to-end run on a real server and MongoDB). Reaches main and production when #60 merges, after #50.',
+    ]),
+  ),
   'E6-S1':
-    'Preview API and live before/after bars work. T3 remains: an automated check that the preview responds within 500 ms and stays correct under rapid changes.',
+    'T3 done in PR #60: 40 previews on a full 262-applicant term, 95th percentile under 500 ms, each answer matching its inputs.',
   'E7-S1':
-    'Complete in PR #47 (approve/unapprove, open-decision and override rules, timestamps, approval panel); waiting for review and merge.',
-  'E7-S2':
-    'Complete in PR #47 (explicit finalize with confirmation, read-only finalized terms, CSV export without names); waiting for review and merge.',
-  'E7-S3':
-    'Complete in PR #47 (upload, run, move, undo, decision, approve and finalize audited; audit log page); waiting for review and merge.',
+    'Built and verified; #47 merged into the wrong base, so it reaches main through PR #50 (checks green).',
+  'E7-S2': 'Built and verified; reaches main through PR #50 (checks green).',
+  'E7-S3': 'Built and verified; reaches main through PR #50 (checks green).',
   'E8-S2':
-    '`npm run uat` asserts UAT-1..7 in CI. T3 (documented acceptance run) is docs/VERIFICATION.md in PR #47.',
+    '`npm run uat` asserts UAT-1..7 in CI; the documented acceptance run is docs/VERIFICATION.md (PR #50).',
   'E8-S3':
-    'Dataset and reusable kit in PR #46; database storage, seed command and past-occupancy view in PR #47. T4 runs `npm run seed:two-terms` against production after both merge.',
+    "Dataset, kit and database storage are built. T4 waits for the admin: run `npm run seed:two-terms` against the production database (the connection string is the admin's to use).",
   'E9-S2':
     'Live on Azure App Service since 2026-12-04 (deploy and live smoke test green, release v0.2.0). AWS deploys are paused (`DEPLOY_TARGET=azure`): an organisation IP allowlist blocks `/api/*` on the AWS CloudFront site.',
 };

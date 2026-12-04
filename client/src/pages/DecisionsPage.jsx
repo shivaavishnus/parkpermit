@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { isNoAllocationError } from '../api/allocation.js';
 import { useDecisions } from '../api/decisions.js';
 import { DecisionActions } from '../components/DecisionActions.jsx';
@@ -24,8 +24,10 @@ function DecisionCard({ termId, item, lotNames }) {
     <li className={`decision-card tone-${TONE[item.status] ?? 'neutral'}`}>
       <div>
         <h2>
-          <span className="mono">{item.appId}</span> &middot;{' '}
-          {STATUS_LABELS[item.status] ?? item.status}
+          <Link className="mono" to={`/applicants/${item.appId}`}>
+            {item.appId}
+          </Link>{' '}
+          &middot; {STATUS_LABELS[item.status] ?? item.status}
           {item.lotName ? ` · ${item.lotName}` : ''}
         </h2>
         <p className="decision-facts">

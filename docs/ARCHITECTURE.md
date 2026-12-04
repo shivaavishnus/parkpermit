@@ -174,8 +174,8 @@ Reasons mention only the applicant's own lot, choice rank, priority group and sh
 | Method | Path | Purpose |
 |---|---|---|
 | POST | `/auth/login`, `/auth/logout`; GET `/auth/me` | Session |
-| POST / GET | `/terms`, `/terms/:termId` | Create a term, list saved terms (newest first), or read one |
-| POST | `/terms/:termId/upload` | multipart `applications`, `lots` → validation report |
+| POST / GET | `/terms`, `/terms/:termId` | Create a term (optionally `fromTermId`, `startsOn`, `endsOn`: copies lots), list saved terms, or read one |
+| POST | `/terms/:termId/upload` | multipart `applications` (+ `lots`, optional once the term has lots) → validation report |
 | POST | `/terms/:termId/allocation/run` | Run the engine → proposal |
 | GET | `/terms/:termId/allocation` | Summary + lots + placements (filters: `lot`, `flag`, `status`) |
 | GET | `/terms/:termId/lots/:lotId` | Lot detail with per-window occupancy |
@@ -188,6 +188,16 @@ Reasons mention only the applicant's own lot, choice rank, priority group and sh
 | GET | `/terms/:termId/export.csv` | Allocation export |
 | GET | `/terms/:termId/audit` | Audit events (newest first; `action` prefix filter) |
 | GET | `/history` | Stored history: per-term permits, usage, hourly readings, waitlist; accessibility record count; campus rules |
+| GET | `/history/terms` | One row per term: results and history counts (E10-S2) |
+| GET | `/history/applicants/:appId` | One applicant across terms; no name or accessibility fields (E10-S3) |
+| GET | `/terms/:termId/permits`, `/terms/:termId/waitlist` | A term's permits (with usage) and waitlist |
+| POST | `/terms/:termId/permits/:permitId/cancel` | Cancel a permit with a note (audited) |
+| GET / PUT | `/terms/:termId/lots`, `/terms/:termId/lots/:lotId` | Lots with general capacity; edit with upload validation, audited, marks a run stale (E10-S4) |
+| GET | `/terms/:termId/carry-over` | Returning applicants, previous waitlist, stale permits, accessibility permits without a valid record (E10-S5) |
+| GET | `/terms/:termId/planned-vs-observed` | Planned peak vs gate-count peak per lot, vehicle and window (E10-S7) |
+| GET / POST | `/imports`, `/imports/gate-counts`, `/imports/accessibility-records` | Import runs; admin CSV imports (E10-S6) |
+| POST | `/feeds/gate-counts` | Gate-counter feed, `X-Feed-Key` = `FEED_KEY` (off when unset); no session |
+| GET | `/rules` | Current rules, published campus rules, rules each term ran with (E10-S8) |
 
 All writes are refused with `RULE_BLOCKED` once a term is finalized. Approve needs no open decisions in the lot and, when a window is over 100% of general capacity, an `overrideReason`; finalize needs every lot approved and no open decisions. Upload, run, move, undo, decision, approve, unapprove and finalize each write an `AuditEvent`.
 

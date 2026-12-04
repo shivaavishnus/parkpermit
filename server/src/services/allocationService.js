@@ -55,6 +55,8 @@ async function toAllocationDto(term, allocation) {
     status: allocation.status,
     termStatus: term.status,
     finalizedAt: allocation.finalizedAt ?? null,
+    /** Lots were edited after this proposal was run (E10-S4). */
+    stale: Boolean(term.lotsChangedAt && term.lotsChangedAt > allocation.runAt),
     runAt: allocation.runAt,
     version: allocation.version,
     summary: allocation.summary,
@@ -103,6 +105,7 @@ export async function runAllocation(term) {
   });
 
   term.status = 'allocated';
+  term.lotsChangedAt = null;
   await term.save();
   await recordEvent(term, 'run', { after: { summary, version: 1 } });
 

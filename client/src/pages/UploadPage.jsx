@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ApiRequestError } from '../api/client.js';
-import { useRunAllocation, useUploadTerm } from '../api/terms.js';
+import { useRunAllocation, useTerm, useUploadTerm } from '../api/terms.js';
 import { Icon } from '../components/Icon.jsx';
 import { PageHeader } from '../components/PageState.jsx';
 import { ValidationReport } from '../components/ValidationReport.jsx';
@@ -63,6 +63,10 @@ export function UploadPage() {
   const [runResult, setRunResult] = useState(null);
 
   const upload = useUploadTerm();
+  const { data: term } = useTerm(termId);
+  // E10-S4: a term with lots (copied or edited in the app) needs only applications.
+  const lotsOptional = (term?.lotCount ?? 0) > 0;
+  const ready = Boolean(applications && (lots || lotsOptional));
   const runAllocation = useRunAllocation();
 
   function submitUpload(confirm) {
@@ -106,7 +110,11 @@ export function UploadPage() {
       <PageHeader
         eyebrow="Prepare the term"
         title="Upload term data"
-        sub="Both files are required. Use synthetic data only (npm run gen:data)."
+        sub={
+          lotsOptional
+            ? 'This term already has lots; upload applications, and lots.csv only to replace them. Synthetic data only.'
+            : 'Both files are required. Use synthetic data only (npm run gen:data).'
+        }
       />
 
       <ol className="stepper" aria-label="Progress">
@@ -132,7 +140,7 @@ export function UploadPage() {
           />
           <DropZone
             id="lots-file"
-            label="Lots CSV"
+            label={lotsOptional ? 'Lots CSV (optional)' : 'Lots CSV'}
             file={lots}
             onFile={setLots}
             columns={COLUMNS.lots}
@@ -147,16 +155,16 @@ export function UploadPage() {
         )}
 
         <div className="form-actions">
-          <button
-            type="submit"
-            className="btn btn-primary"
-            disabled={upload.isPending || !applications || !lots}
-          >
+          <button type="submit" className="btn btn-primary" disabled={upload.isPending || !ready}>
             <Icon name="upload" />
             {upload.isPending ? 'Uploading…' : 'Upload'}
           </button>
-          {(!applications || !lots) && (
-            <span className="field-hint">Choose both files to continue.</span>
+          {!ready && (
+            <span className="field-hint">
+              {lotsOptional
+                ? 'Choose the applications file to continue.'
+                : 'Choose both files to continue.'}
+            </span>
           )}
         </div>
       </form>

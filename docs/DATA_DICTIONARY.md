@@ -116,6 +116,23 @@ services, so every record obeys the same rules and has an audit trail:
 The script refuses files that differ from `data/MANIFEST.json`, checks that Autumn's finalized
 placements equal its issued permits, and skips terms that already exist (`-- --replace` reloads them).
 
+## History in the running app (E10)
+
+After the two demo terms, history builds itself:
+
+| Data | Where it comes from |
+| --- | --- |
+| Permits, waitlist | Created when the admin finalizes a term (`source: finalize`): one permit per placed applicant; waitlist by priority group, then id |
+| Lots | Copied when a term starts from a previous one, then edited in the app (audited) |
+| Gate counts | Data sources page (CSV) or the `/api/feeds/gate-counts` feed; matched to the term covering each date |
+| Accessibility records | Data sources page (CSV); only id, holder, type, validity and issuer are kept, other columns are dropped |
+| Campus rules | `server/src/config/allocation.js`; each allocation keeps a snapshot |
+
+Each import is logged in `importruns` (source, via, rows read, stored, rejected, dropped columns).
+The seed loads gate counts and accessibility records through the same import service, and checks
+that the permits and waitlist created at Autumn's finalize match `permits_issued.csv` and
+`waitlist.csv` before replacing them with the richer records.
+
 ## Regenerate
 
 ```bash

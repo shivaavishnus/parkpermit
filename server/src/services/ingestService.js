@@ -4,6 +4,7 @@ import { Applicant } from '../models/Applicant.js';
 import { Allocation } from '../models/Allocation.js';
 import { ApiError } from '../errors.js';
 import { assertEditable, recordEvent } from './auditService.js';
+import { lotsToCsv } from './lotService.js';
 
 /**
  * Validate and (if clean) persist one term's CSV upload.
@@ -13,8 +14,20 @@ import { assertEditable, recordEvent } from './auditService.js';
  */
 export async function ingestTermUpload({ term, applicationsCsv, lotsCsv, confirm }) {
   assertEditable(term);
-  const result = ingest({ applicationsCsv, lotsCsv });
+  // E10-S4: lots.csv is optional once the term has lots (copied or edited in the app).
+  let lotsText = lotsCsv;
+  let lotsFrom = 'upload';
+  if (!lotsText) {
+    const existing = await Lot.find({ termId: term._id }).sort({ lotId: 1 }).lean();
+    if (!existing.length) {
+      throw new ApiError(400, 'VALIDATION', 'This term has no lots yet; upload lots.csv too.');
+    }
+    lotsText = lotsToCsv(existing);
+    lotsFrom = 'term';
+  }
+  const result = ingest({ applicationsCsv, lotsCsv: lotsText });
   const report = {
+    lotsFrom,
     errors: result.errors,
     warnings: result.warnings,
     summary: result.summary,
@@ -40,6 +53,7 @@ export async function ingestTermUpload({ term, applicationsCsv, lotsCsv, confirm
   await Applicant.insertMany(result.applicants.map((a) => ({ termId: term._id, ...a })));
 
   term.status = 'uploaded';
+  term.lotsChangedAt = null;
   term.uploadSummary = report.summary;
   await term.save();
   await recordEvent(term, isReplacement ? 'upload:replace' : 'upload', {

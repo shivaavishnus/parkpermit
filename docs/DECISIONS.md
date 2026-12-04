@@ -336,3 +336,25 @@ This is a log, not a design doc: a decision that changes a PRD/ARCHITECTURE rule
 - `terms.code` uses a partial unique index (string codes only). A sparse index still counted `null`, so a second admin-created term would have failed (caught by a test).
 
 **Verified:** server 256 tests (21 new), client 59 (6 new), UAT 12, scripts 25, `check:two-terms` 45/45, both bundle smoke tests, and an 18-step end-to-end check on a real server and MongoDB, reading every save back from the database. Evidence for the brief: `docs/VERIFICATION.md`.
+
+---
+
+## 2026-12-04 — E10 history and term carry-over
+
+**Status:** done (branch `feat/E10-history-and-carry-over`)
+
+**Context:** the admin wants history in the app, not a one-off upload. The demo history was only loadable by script.
+
+**Decided:**
+- History is produced by the app where possible. Finalize writes permits and the waitlist (E10-S1). A term can start from a previous one, copying its lots (E10-S5). Lots are edited in the app with the upload's validation, and an edit after a run marks the proposal stale (E10-S4).
+- Only data the app cannot produce is imported. Gate counts come by CSV or a key-protected feed (`FEED_KEY`, off when unset, constant-time comparison). Accessibility records come by CSV with a column allowlist: anything else, such as medical fields, is dropped and reported, never stored (E10-S6). Every run is logged for the Data sources page.
+- Admin views:
+  - History list and term history: permits with use, waitlist, planned vs observed (E10-S2, S7);
+  - applicant history with no name or accessibility fields (E10-S3);
+  - carry-over report with stale-permit cancellation (E10-S5);
+  - read-only campus rules with per-term snapshot match (E10-S8).
+- All of it is advisory context: the engine reads none of it, and the waitlist, past use and gate counts never change ranking or capacity.
+- Observed peaks are compared with total bays, not general capacity, because the counters include visitors and contractors.
+- The seed uses the same import service and checks that Autumn's finalize-generated permits (184) and waitlist (52) match the records before replacing them with the richer records.
+
+**Verified:** server 281 tests (25 new), client 69 (10 new), UAT 12, scripts 25, `check:two-terms` 45/45, both smoke tests, and a 12-step end-to-end run on a real server and MongoDB (close Spring → 184 permits; start Autumn 2027 from it; applications-only upload; carry-over; lot edit and stale flag; import; planned vs observed; applicant history; rules).

@@ -15,6 +15,10 @@ const termSchema = new mongoose.Schema(
     endsOn: { type: Date, default: null },
     uploadSummary: { type: mongoose.Schema.Types.Mixed, default: null },
     finalizedAt: { type: Date, default: null },
+    /** The term this one was started from (E10-S5). */
+    previousTermId: { type: mongoose.Schema.Types.ObjectId, ref: 'Term', default: null },
+    /** Set when lots are edited; a proposal run before this is stale (E10-S4). */
+    lotsChangedAt: { type: Date, default: null },
   },
   { timestamps: true },
 );

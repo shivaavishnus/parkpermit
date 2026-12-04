@@ -3,6 +3,8 @@ import { Applicant } from '../models/Applicant.js';
 import { Lot } from '../models/Lot.js';
 import { conflictVersion, notFound, ruleBlocked } from '../errors.js';
 import { assertEditable, recordEvent } from './auditService.js';
+import { recordFinalizedHistory } from './historyService.js';
+import { allocationConfig } from '../config/allocation.js';
 
 const OPEN_FLAGS = ['NEEDS_DECISION', 'NO_LONGER_ON_CAMPUS'];
 const isOpen = (p) => !p.resolved && OPEN_FLAGS.some((flag) => (p.flags ?? []).includes(flag));
@@ -101,12 +103,14 @@ export async function finalizeTerm(term, { note, expectedVersion } = {}) {
   term.status = 'finalized';
   term.finalizedAt = at;
   await term.save();
+  const applicants = await Applicant.find({ termId: term._id }).lean();
+  const history = await recordFinalizedHistory(term, allocation, applicants, allocationConfig);
   await recordEvent(term, 'finalize', {
     before: { status: 'allocated' },
-    after: { status: 'finalized', summary: allocation.summary },
+    after: { status: 'finalized', summary: allocation.summary, history },
     note: note ?? '',
   });
-  return { status: term.status, finalizedAt: at };
+  return { status: term.status, finalizedAt: at, history };
 }
 
 const csvCell = (v) => {
