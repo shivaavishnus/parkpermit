@@ -1,0 +1,15 @@
+{
+  "name": "parkpermit-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Browser tests for ParkPermit (Playwright). Module-wise specs; see README.md.",
+  "scripts": {
+    "test": "playwright test",
+    "test:read": "playwright test --project=read",
+    "test:write": "PP_WRITE=1 playwright test --project=write",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.2"
+  }
+}

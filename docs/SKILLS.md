@@ -28,6 +28,8 @@ Each skill is a folder with a `SKILL.md` (YAML frontmatter `name` and `descripti
 | [`write-user-stories`](../.claude/skills/write-user-stories/SKILL.md) | Adding or refining backlog items in PRD.md | In scope, INVEST, Fibonacci SP, mapped to UAT and BR rules |
 | [`run-allocation`](../.claude/skills/run-allocation/SKILL.md) | Inspecting engine output, explaining a placement, diffing a change | Read-only; never writes to MongoDB or `data/` |
 | [`check-uat`](../.claude/skills/check-uat/SKILL.md) | Before a PR touching the engine, ingest or data; "are we UAT-ready?" | Never weakens assertions or edits `expected.json` to pass |
+| [`bug-report-authoring`](../.claude/skills/bug-report-authoring/SKILL.md) | Turning a test failure, screenshot, log or error into a ready-to-file Jira bug | Mask personal data; never invent steps, versions or data (use `TBD`) |
+| [`parkpermit-testing`](../.claude/skills/parkpermit-testing/SKILL.md) | Testing the allocation app: occupancy recount, Move, upload, filters, approval checklist | Read-only on production; Move and upload only on dev or staging |
 
 ### UI/UX and advanced front-end skills
 These apply [UI_DESIGN.md](UI_DESIGN.md). Screens are generated with the prompts in [V0_PROMPTS.md](V0_PROMPTS.md).

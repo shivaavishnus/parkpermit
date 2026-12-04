@@ -7,3 +7,6 @@ coverage/
 *.real.csv
 .DS_Store
 build/
+
+# Local dev credentials for UI testing. Never commit.
+test-data.local.json
