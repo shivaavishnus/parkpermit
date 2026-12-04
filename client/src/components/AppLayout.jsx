@@ -61,7 +61,7 @@ function TermNav({ termId }) {
             </NavLink>
           </li>
           <li>
-            <NavLink className="nav-link" to={`${base}/lots`}>
+            <NavLink end className="nav-link" to={`${base}/lots`}>
               <Icon name="parking" />
               Lots
             </NavLink>
