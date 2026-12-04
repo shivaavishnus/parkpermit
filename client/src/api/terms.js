@@ -11,6 +11,11 @@ export function useTerm(termId) {
   });
 }
 
+/** Every saved term, newest first (GET /terms). */
+export function useTerms() {
+  return useQuery({ queryKey: ['terms'], queryFn: () => apiGet('/terms'), retry: false });
+}
+
 export function useCreateTerm() {
   return useMutation({
     mutationFn: ({ name }) => apiPost('/terms', { name }),

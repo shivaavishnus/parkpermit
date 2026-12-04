@@ -48,4 +48,4 @@ Two-week MVP for campus parking permit allocation. One user: the parking admin. 
 
 ## Commands (once scaffolded)
 
-`npm run dev` · `npm test` · `npm run test:engine -w server` · `npm run uat` · `npm run gen:data` · `npm run lint` · `docker compose up -d mongo` · `npm run build:lambda && npm run smoke:lambda` · `npm run release-notes` · `npm run test:scripts`
+`npm run dev` · `npm test` · `npm run test:engine -w server` · `npm run uat` · `npm run gen:data` · `npm run seed:two-terms` · `npm run lint` · `docker compose up -d mongo` · `npm run build:lambda && npm run smoke:lambda` · `npm run release-notes` · `npm run test:scripts`

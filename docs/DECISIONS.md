@@ -319,3 +319,20 @@ This is a log, not a design doc: a decision that changes a PRD/ARCHITECTURE rule
 - Remaining real gap: E6-S1-T3, an automated 500 ms preview responsiveness check.
 
 **Synced:** 36 GitHub issues updated, #48 created (E8-S3, linked under E8). Stories: 21 Done, 6 In Progress. Project board not synced: the token lacks the `project` scope.
+
+---
+
+## 2026-12-04 — Approve, finalize, export, audit (E7) and the two-term data in MongoDB
+
+**Status:** done. #47 squash-merged into the #46 branch after #46 had merged, so it reached `main` through a follow-up PR. Lesson: retarget a stacked PR to `main` before merging its base.
+
+**Context:** the admin asked that every save lands in the database and that the brief's two-term data be in it. Create, upload, run, decisions, moves and undo already persisted, but E7 (approve, finalize, export, audit log) did not exist, upload and run wrote no audit events, finalized terms were not read-only, there was no way to list saved terms, and the history files (permits, usage, hourly occupancy, waitlist, accessibility records, rules) existed only as CSV.
+
+**Decided:**
+- E7 per ARCHITECTURE §6: approve and unapprove a lot (blocked by open decisions in the lot; over 100% needs an override reason; accessible overselling has no override), finalize (every lot approved and no open decisions, only on an explicit call, then every write returns `RULE_BLOCKED`), CSV export after finalizing (no names, accessibility only as `bay_type`), and an audit log covering upload, run, move, undo, decision, approve and finalize, with an override reason when one is given.
+- Resolving a decision and undoing a move now reopen the affected lots' approval, like a move does.
+- History collections (`permits`, `permitusages`, `occupancyreadings`, `waitlistentries`, `accessibilityrecords`, `campusrules`) are context only; the engine never reads them. The lot page shows the previous term's hourly gate counts labelled "Includes visitors and contractors; context only".
+- `npm run seed:two-terms` loads the data through the real services. Autumn's decisions are replayed from its records and the term is finalized, and the result must equal `permits_issued.csv` (184 of 184). Spring is left as a proposal for the admin.
+- `terms.code` uses a partial unique index (string codes only). A sparse index still counted `null`, so a second admin-created term would have failed (caught by a test).
+
+**Verified:** server 256 tests (21 new), client 59 (6 new), UAT 12, scripts 25, `check:two-terms` 45/45, both bundle smoke tests, and an 18-step end-to-end check on a real server and MongoDB, reading every save back from the database. Evidence for the brief: `docs/VERIFICATION.md`.

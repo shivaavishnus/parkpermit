@@ -174,7 +174,7 @@ Reasons mention only the applicant's own lot, choice rank, priority group and sh
 | Method | Path | Purpose |
 |---|---|---|
 | POST | `/auth/login`, `/auth/logout`; GET `/auth/me` | Session |
-| POST / GET | `/terms`, `/terms/:termId` | Create or read a term |
+| POST / GET | `/terms`, `/terms/:termId` | Create a term, list saved terms (newest first), or read one |
 | POST | `/terms/:termId/upload` | multipart `applications`, `lots` → validation report |
 | POST | `/terms/:termId/allocation/run` | Run the engine → proposal |
 | GET | `/terms/:termId/allocation` | Summary + lots + placements (filters: `lot`, `flag`, `status`) |
@@ -186,7 +186,10 @@ Reasons mention only the applicant's own lot, choice rank, priority group and sh
 | POST | `/terms/:termId/lots/:lotId/approve` and `/unapprove` | Lot approval |
 | POST | `/terms/:termId/finalize` | Freeze the term |
 | GET | `/terms/:termId/export.csv` | Allocation export |
-| GET | `/terms/:termId/audit` | Audit events |
+| GET | `/terms/:termId/audit` | Audit events (newest first; `action` prefix filter) |
+| GET | `/history` | Stored history: per-term permits, usage, hourly readings, waitlist; accessibility record count; campus rules |
+
+All writes are refused with `RULE_BLOCKED` once a term is finalized. Approve needs no open decisions in the lot and, when a window is over 100% of general capacity, an `overrideReason`; finalize needs every lot approved and no open decisions. Upload, run, move, undo, decision, approve, unapprove and finalize each write an `AuditEvent`.
 
 Errors use `{ error: { code, message, details? } }`. Codes are `VALIDATION`, `UNAUTHORIZED`, `CONFLICT_VERSION`, `RULE_BLOCKED`, `NOT_FOUND`, `RATE_LIMITED` (login throttling), and `INTERNAL` (unexpected-error fallback).
 

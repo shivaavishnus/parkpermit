@@ -28,6 +28,7 @@ const allocationSchema = new mongoose.Schema(
     approvals: { type: mongoose.Schema.Types.Mixed, default: {} },
     summary: { type: mongoose.Schema.Types.Mixed, default: {} },
     runAt: { type: Date, required: true },
+    finalizedAt: { type: Date, default: null },
     version: { type: Number, required: true, default: 1 },
   },
   { timestamps: true },

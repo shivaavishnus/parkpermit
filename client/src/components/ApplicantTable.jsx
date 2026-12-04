@@ -19,7 +19,7 @@ function StatusCell({ placement }) {
 const unique = (values) => Array.from(new Set(values.filter(Boolean))).sort();
 
 /** E4-S2-T2/T3, E6: id, type, shift, choice, status, flags, reason, move — searchable, filterable, paged. */
-export function ApplicantTable({ termId, placements }) {
+export function ApplicantTable({ termId, placements, readOnly = false }) {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [shiftFilter, setShiftFilter] = useState('all');
@@ -180,7 +180,7 @@ export function ApplicantTable({ termId, placements }) {
                   <ReasonCell reason={placement.reason} label={placement.appId} />
                 </td>
                 <td>
-                  {termId && placement.status !== 'excluded' && (
+                  {termId && !readOnly && placement.status !== 'excluded' && (
                     <button
                       type="button"
                       className="btn btn-secondary btn-sm"

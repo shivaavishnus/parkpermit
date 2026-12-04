@@ -1,13 +1,64 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useCreateTerm } from '../api/terms.js';
+import { Link, useNavigate } from 'react-router-dom';
+import { useCreateTerm, useTerms } from '../api/terms.js';
 import { Icon } from '../components/Icon.jsx';
 import { PageHeader } from '../components/PageState.jsx';
 
-/**
- * Landing page after sign-in (E1-S1-T3): start a term, then hand off to its upload screen.
- * There is no "list terms" API yet, so this page only creates terms.
- */
+const STATUS_TEXT = {
+  draft: 'Draft — no data yet',
+  uploaded: 'Data uploaded — ready to run',
+  allocated: 'Proposal in review',
+  finalized: 'Finalized — read-only',
+};
+
+/** Every term saved in the database, so the admin can return to any of them. */
+function SavedTerms() {
+  const { data, isLoading, isError, error } = useTerms();
+  if (isLoading) return <p className="muted">Loading saved terms…</p>;
+  if (isError) {
+    return (
+      <p role="alert" className="alert alert-error">
+        <Icon name="x-circle" />
+        <span>{error.message}</span>
+      </p>
+    );
+  }
+  if (!data.items.length) return <p className="muted">No terms saved yet.</p>;
+  return (
+    <div className="table-wrap">
+      <table>
+        <caption className="visually-hidden">Saved terms</caption>
+        <thead>
+          <tr>
+            <th scope="col">Term</th>
+            <th scope="col">Status</th>
+            <th scope="col">Applicants</th>
+          </tr>
+        </thead>
+        <tbody>
+          {data.items.map((term) => (
+            <tr key={term.id}>
+              <td>
+                <Link
+                  to={term.status === 'draft' ? `/terms/${term.id}/upload` : `/terms/${term.id}`}
+                >
+                  {term.name}
+                </Link>
+              </td>
+              <td>
+                {term.status === 'finalized' && <Icon name="lock" />}{' '}
+                {STATUS_TEXT[term.status] ?? term.status}
+              </td>
+              <td>{term.uploadSummary?.applicants ?? '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+/** Landing page after sign-in (E1-S1-T3): saved terms, or start a new one and upload its data. */
 export function DashboardPage() {
   const [name, setName] = useState('');
   const createTerm = useCreateTerm();
@@ -97,6 +148,14 @@ export function DashboardPage() {
           </ol>
         </section>
       </div>
+
+      <section className="section" aria-labelledby="saved-heading">
+        <div className="section-head">
+          <h2 id="saved-heading">Saved terms</h2>
+          <span className="muted">Everything here is stored in the database</span>
+        </div>
+        <SavedTerms />
+      </section>
     </main>
   );
 }
