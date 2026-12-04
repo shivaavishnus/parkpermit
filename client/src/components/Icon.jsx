@@ -107,6 +107,14 @@ const PATHS = {
     </>
   ),
   plus: <path d="M12 5v14M5 12h14" />,
+  download: <path d="M12 4v12m-5-5 5 5 5-5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />,
+  lock: (
+    <>
+      <rect x="5" y="11" width="14" height="9" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </>
+  ),
+  history: <path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4m4-1v5l3 2" />,
 };
 
 export function Icon({ name, className = 'icon', title }) {

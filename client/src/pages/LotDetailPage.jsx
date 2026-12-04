@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { useLotApproval } from '../api/approvals.js';
 import { useLotDetail } from '../api/allocation.js';
 import { AccessibilityPanel } from '../components/AccessibilityPanel.jsx';
 import { ApplicantTable } from '../components/ApplicantTable.jsx';
@@ -8,15 +10,26 @@ import { ErrorState, LoadingState } from '../components/PageState.jsx';
 import { Badge, StatusBadge } from '../components/StatusBadge.jsx';
 import { lotStatus } from '../lib/status.js';
 
-/** Approval readiness at a glance (team decision 4: "approve a lot quickly"). */
-function ApprovalChecklist({ placements, occupancy, accessibility, approval }) {
+/** Approval readiness plus the approve / unapprove action (E7-S1). */
+function ApprovalPanel({
+  termId,
+  lotId,
+  placements,
+  occupancy,
+  accessibility,
+  approval,
+  version,
+  readOnly,
+}) {
+  const [overrideReason, setOverrideReason] = useState('');
+  const approvalMutation = useLotApproval(termId);
   const openDecisions = placements.filter(
-    (p) => (p.flags ?? []).includes('NEEDS_DECISION') && !p.resolved,
+    (p) =>
+      ['NEEDS_DECISION', 'NO_LONGER_ON_CAMPUS'].some((f) => (p.flags ?? []).includes(f)) &&
+      !p.resolved,
   ).length;
-  const overOk =
-    !occupancy ||
-    (!occupancy.car.over && !occupancy.bike.over) ||
-    Boolean(approval?.overrideReason);
+  const over = Boolean(occupancy && (occupancy.car.over || occupancy.bike.over));
+  const overOk = !over || Boolean(approval?.overrideReason) || overrideReason.trim().length > 0;
   const items = [
     {
       ok: openDecisions === 0,
@@ -24,17 +37,33 @@ function ApprovalChecklist({ placements, occupancy, accessibility, approval }) {
     },
     {
       ok: overOk,
-      label: overOk ? 'Peak ≤ 100% of general capacity' : 'Over capacity without override',
+      label: !over
+        ? 'Peak ≤ 100% of general capacity'
+        : overOk
+          ? 'Over 100% with an override reason'
+          : 'Over capacity: an override reason is needed',
     },
     {
       ok: Boolean(accessibility?.ok),
       label: accessibility?.ok ? 'Accessibility confirmed' : 'Accessibility pending',
     },
   ];
+  const canApprove = !readOnly && openDecisions === 0 && overOk;
+
+  function submit(event) {
+    event.preventDefault();
+    approvalMutation.mutate({
+      lotId,
+      approve: !approval?.approved,
+      overrideReason: over ? overrideReason.trim() : undefined,
+      expectedVersion: version ?? undefined,
+    });
+  }
+
   return (
     <section className="card" aria-labelledby="checklist-heading">
       <h2 id="checklist-heading" className="card-title">
-        Approval checklist
+        Approval
       </h2>
       <ul className="msg-list">
         {items.map((item) => (
@@ -44,9 +73,100 @@ function ApprovalChecklist({ placements, occupancy, accessibility, approval }) {
           </li>
         ))}
       </ul>
-      <p className="field-hint" style={{ marginTop: 'var(--space-3)' }}>
-        Approving lots arrives with E7; this checklist shows readiness now.
-      </p>
+      {approval?.approved && (
+        <p className="field-hint" style={{ marginTop: 'var(--space-3)' }}>
+          Approved {approval.approvedAt ? new Date(approval.approvedAt).toLocaleString() : ''}
+          {approval.overrideReason ? ` · Override: ${approval.overrideReason}` : ''}
+        </p>
+      )}
+      {readOnly ? (
+        <p className="field-hint" style={{ marginTop: 'var(--space-3)' }}>
+          <Icon name="lock" /> This term is finalized and read-only.
+        </p>
+      ) : (
+        <form className="stack" style={{ marginTop: 'var(--space-3)' }} onSubmit={submit}>
+          {over && !approval?.approved && (
+            <div className="field">
+              <label htmlFor="override-reason">Override reason (peak over 100%)</label>
+              <textarea
+                id="override-reason"
+                className="textarea"
+                rows={2}
+                value={overrideReason}
+                onChange={(event) => setOverrideReason(event.target.value)}
+              />
+              <span className="field-hint">Recorded with the approval in the audit log.</span>
+            </div>
+          )}
+          {approvalMutation.isError && (
+            <p role="alert" className="alert alert-error">
+              <Icon name="x-circle" />
+              <span>{approvalMutation.error.message}</span>
+            </p>
+          )}
+          <div>
+            <button
+              type="submit"
+              className={`btn ${approval?.approved ? 'btn-secondary' : 'btn-primary'}`}
+              disabled={approvalMutation.isPending || (!approval?.approved && !canApprove)}
+            >
+              <Icon name={approval?.approved ? 'undo' : 'check'} />
+              {approvalMutation.isPending
+                ? 'Saving…'
+                : approval?.approved
+                  ? 'Unapprove lot'
+                  : 'Approve lot'}
+            </button>
+          </div>
+        </form>
+      )}
+    </section>
+  );
+}
+
+/** The previous term's gate counts by hour: context only, never used in capacity math. */
+function PastOccupancy({ history }) {
+  if (!history) return null;
+  const hours = history.car.map((c) => ({
+    hour: c.hour,
+    car: c,
+    bike: history.bike.find((b) => b.hour === c.hour),
+  }));
+  return (
+    <section className="section" aria-labelledby="past-heading">
+      <div className="section-head">
+        <h2 id="past-heading">Past occupancy by hour</h2>
+        <span className="muted">
+          {history.termName}, {history.days} sampled weekdays · {history.note}
+        </span>
+      </div>
+      <div className="table-wrap">
+        <table>
+          <caption className="visually-hidden">
+            Observed vehicles per hour in {history.termName}. {history.note}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Hour</th>
+              <th scope="col">Cars (average)</th>
+              <th scope="col">Cars (highest)</th>
+              <th scope="col">Bikes (average)</th>
+              <th scope="col">Bikes (highest)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {hours.map((h) => (
+              <tr key={h.hour}>
+                <th scope="row">{String(h.hour).padStart(2, '0')}:00</th>
+                <td>{h.car.avg}</td>
+                <td>{h.car.max}</td>
+                <td>{h.bike?.avg ?? '—'}</td>
+                <td>{h.bike?.max ?? '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }
@@ -72,7 +192,17 @@ export function LotDetailPage() {
     );
   }
 
-  const { lot, occupancy, approval, accessibility, placements } = data;
+  const {
+    lot,
+    occupancy,
+    approval,
+    accessibility,
+    placements,
+    version,
+    termStatus,
+    pastOccupancy,
+  } = data;
+  const readOnly = termStatus === 'finalized';
   const status = occupancy ? lotStatus(occupancy) : 'ok';
 
   return (
@@ -117,11 +247,15 @@ export function LotDetailPage() {
             )}
           </section>
           <div className="stack">
-            <ApprovalChecklist
+            <ApprovalPanel
+              termId={termId}
+              lotId={lotId}
               placements={placements}
               occupancy={occupancy}
               accessibility={accessibility}
               approval={approval}
+              version={version}
+              readOnly={readOnly}
             />
             <AccessibilityPanel occupancy={occupancy} accessibility={accessibility} />
           </div>
@@ -136,7 +270,8 @@ export function LotDetailPage() {
         <h2>Applicants</h2>
         <span className="muted">Every outcome has a shareable one-sentence reason</span>
       </div>
-      <ApplicantTable termId={termId} placements={placements} />
+      <ApplicantTable termId={termId} placements={placements} readOnly={readOnly} />
+      <PastOccupancy history={pastOccupancy} />
     </main>
   );
 }

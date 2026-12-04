@@ -60,6 +60,12 @@ function TermNav({ termId }) {
               Upload data
             </NavLink>
           </li>
+          <li>
+            <NavLink className="nav-link" to={`${base}/audit`}>
+              <Icon name="history" />
+              Audit log
+            </NavLink>
+          </li>
         </ul>
       </div>
 

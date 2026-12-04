@@ -71,5 +71,8 @@ export function fallbackMessage(status, hasBody) {
   return `Something went wrong (HTTP ${status}). Try again.`;
 }
 
+/** Absolute URL for a plain link to an API path (for downloads such as the CSV export). */
+export const apiHref = (path) => new URL(`${API_URL}${path}`, window.location.origin).toString();
+
 export const apiGet = (path, query) => request(path, { query });
 export const apiPost = (path, body, query) => request(path, { method: 'POST', body, query });

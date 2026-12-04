@@ -7,6 +7,9 @@ const auditEventSchema = new mongoose.Schema({
   before: { type: mongoose.Schema.Types.Mixed, default: null },
   after: { type: mongoose.Schema.Types.Mixed, default: null },
   note: { type: String, default: '' },
+  /** Set when the admin recorded a reason to exceed 100% of general capacity. */
+  overrideReason: { type: String, default: null },
+  lotId: { type: String, default: null },
   at: { type: Date, required: true, default: Date.now },
   /** True once an `undo` event has restored a `move` event's `before` state (E6-S3). */
   undone: { type: Boolean, default: false },
