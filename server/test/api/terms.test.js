@@ -105,7 +105,7 @@ describe('POST /api/terms/:termId/upload (E2-S1)', () => {
     expect(res.status).toBe(404);
   });
 
-  it('requires both files', async () => {
+  it('requires applications.csv', async () => {
     const termId = await createTerm();
     const res = await request(app)
       .post(`/api/terms/${termId}/upload`)
@@ -113,7 +113,17 @@ describe('POST /api/terms/:termId/upload (E2-S1)', () => {
       .attach('lots', Buffer.from(LOTS_CSV), 'lots.csv');
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('VALIDATION');
-    expect(res.body.error.message).toMatch(/Both applications\.csv and lots\.csv are required/);
+    expect(res.body.error.message).toMatch(/applications\.csv is required/);
+  });
+
+  it('requires lots.csv while the term has no lots (E10-S4)', async () => {
+    const termId = await createTerm();
+    const res = await request(app)
+      .post(`/api/terms/${termId}/upload`)
+      .set('Cookie', cookie)
+      .attach('applications', Buffer.from(APPS_CSV), 'applications.csv');
+    expect(res.status).toBe(400);
+    expect(res.body.error.message).toMatch(/no lots yet; upload lots\.csv/);
   });
 
   it('rejects a file over the 2MB limit', async () => {

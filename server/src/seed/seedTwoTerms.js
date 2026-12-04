@@ -28,7 +28,6 @@ import { Applicant } from '../models/Applicant.js';
 import { Allocation } from '../models/Allocation.js';
 import { AuditEvent } from '../models/AuditEvent.js';
 import {
-  AccessibilityRecord,
   CampusRules,
   OccupancyReading,
   Permit,
@@ -39,6 +38,7 @@ import { ingestTermUpload } from '../services/ingestService.js';
 import { runAllocation } from '../services/allocationService.js';
 import { resolveOpenDecision } from '../services/decisionService.js';
 import { approveLot, finalizeTerm } from '../services/approvalService.js';
+import { importAccessibilityCsv, importGateCountsCsv } from '../services/importService.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const DATA = join(ROOT, 'data/samples/two-terms');
@@ -148,7 +148,28 @@ async function closePreviousTerm(term, code) {
     );
   }
 
+  // Finalize already recorded history (E10-S1); it must agree with the records, which then
+  // replace it because they carry more detail (real permit ids, dates added, end-of-term status).
   const termId = term._id;
+  const auto = await Permit.find({ termId, source: 'finalize' }).lean();
+  const autoLot = new Map(auto.map((p) => [p.appId, p.lotId]));
+  const autoMismatch = permits.filter((p) => autoLot.get(p.applicant_id) !== p.lot_id);
+  if (auto.length !== permits.length || autoMismatch.length) {
+    throw new Error(`${code}: permits created at finalize differ from permits_issued.csv.`);
+  }
+  const autoWaiting = new Set(
+    (await WaitlistEntry.find({ termId, source: 'finalize' }).lean()).map((w) => w.appId),
+  );
+  const recordWaiting = rows(`${code}/waitlist.csv`).map((w) => w.applicant_id);
+  if (
+    autoWaiting.size !== recordWaiting.length ||
+    recordWaiting.some((id) => !autoWaiting.has(id))
+  ) {
+    throw new Error(`${code}: waitlist created at finalize differs from waitlist.csv.`);
+  }
+  await Permit.deleteMany({ termId, source: 'finalize' });
+  await WaitlistEntry.deleteMany({ termId, source: 'finalize' });
+
   await Permit.insertMany(
     permits.map((p) => ({
       termId,
@@ -175,18 +196,8 @@ async function closePreviousTerm(term, code) {
       lastSeen: u.last_seen,
     })),
   );
-  await OccupancyReading.insertMany(
-    rows(`${code}/occupancy_hourly.csv`).map((o) => ({
-      termId,
-      date: o.date,
-      lotId: o.lot_id,
-      vehicle: o.vehicle,
-      hour: Number(o.hour),
-      observedCount: Number(o.observed_count),
-      counter: o.counter,
-      countIncludes: o.count_includes,
-    })),
-  );
+  const gate = await importGateCountsCsv(read(`${code}/occupancy_hourly.csv`), { via: 'seed' });
+  if (gate.rejected) throw new Error(`${code}: ${gate.rejected} gate-count rows rejected.`);
   await WaitlistEntry.insertMany(
     rows(`${code}/waitlist.csv`).map((w) => ({
       termId,
@@ -202,29 +213,14 @@ async function closePreviousTerm(term, code) {
 }
 
 async function seedCampusWide() {
-  const records = rows('accessibility_permits.csv');
-  await AccessibilityRecord.bulkWrite(
-    records.map((r) => ({
-      replaceOne: {
-        filter: { recordId: r.record_id },
-        replacement: {
-          recordId: r.record_id,
-          appId: r.applicant_id,
-          permitType: r.permit_type,
-          validFrom: r.valid_from,
-          validUntil: r.valid_until,
-          issuedBy: r.issued_by,
-        },
-        upsert: true,
-      },
-    })),
-  );
+  const run = await importAccessibilityCsv(read('accessibility_permits.csv'), { via: 'seed' });
+  if (run.rejected) throw new Error(`accessibility_permits.csv: ${run.rejected} rows rejected.`);
   await CampusRules.findOneAndUpdate(
     { key: 'two-terms' },
     { key: 'two-terms', rules: JSON.parse(read('campus_rules.json')) },
     { upsert: true },
   );
-  return records.length;
+  return run.stored;
 }
 
 /** Seeds into the current mongoose connection; returns what was done per term. */
