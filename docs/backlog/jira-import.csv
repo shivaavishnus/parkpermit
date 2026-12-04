@@ -506,10 +506,10 @@ h3. Acceptance criteria
 Source: docs/backlog/features/04-quality-and-delivery/epics/E8-synthetic-data-and-uat/stories/E8-S3-load-two-terms-of-history/README.md",3,,In Progress,parkpermit,feature-quality-and-delivery,E8,uat-all,,,
 106,105,Subtask,E8-S3-T1 · Generate the two-term dataset,"Generate Autumn 2026 and Spring 2027 in `data/samples/two-terms` (seed 2026) with the real engine, inject the known issues, and validate keys, rules, issues and UAT coverage with `npm run check:two-terms`.
 
-Story: E8-S3 · Load two terms of history",,,In Progress,parkpermit,feature-quality-and-delivery,E8,,,,
+Story: E8-S3 · Load two terms of history",,,Done,parkpermit,feature-quality-and-delivery,E8,,,,
 107,105,Subtask,E8-S3-T2 · Package a reusable synthetic-data kit,"Ship the `synthetic-data-kit` skill: a dependency-free library (seeded random streams, time, CSV, integrity checks, manifest, invented names) and a runnable template that other projects can copy.
 
-Story: E8-S3 · Load two terms of history",,,In Progress,parkpermit,feature-quality-and-delivery,E8,,,,
+Story: E8-S3 · Load two terms of history",,,Done,parkpermit,feature-quality-and-delivery,E8,,,,
 108,105,Subtask,E8-S3-T3 · Store history in MongoDB and show it,"Add history collections and `npm run seed:two-terms`, which replays the previous term through upload, run, decisions, approval and finalize; serve `GET /api/history` and show past hourly occupancy on the lot page.
 
 Story: E8-S3 · Load two terms of history",,,In Progress,parkpermit,feature-quality-and-delivery,E8,,,,
@@ -567,3 +567,155 @@ Story: E9-S2 · Deploy main to the cloud",,,Done,parkpermit,feature-quality-and-
 120,115,Subtask,E9-S2-T5 · Add Azure as a deployment target,"Deploy `main` to one Azure App Service (Node 22) serving the API and the React build from one origin, provisioned with Bicep, reached through GitHub OIDC and a managed identity, and selected with `DEPLOY_TARGET=azure`; smoke-test the bundle in CI and the live site after each deploy.
 
 Story: E9-S2 · Deploy main to the cloud",,,Done,parkpermit,feature-quality-and-delivery,E9,,,,
+121,,Epic,E10 · History and term carry-over,"History and continuity: Keep each term's results as history the admin can use, and carry data from one term to the next without re-uploading it.
+
+*Stories:* 8 · *Story points:* 31
+* E10-S1 · Build history from finalized terms (3 SP)
+* E10-S2 · Review past terms (5 SP)
+* E10-S3 · See an applicant's history (3 SP)
+* E10-S4 · Manage lots in the app (5 SP)
+* E10-S5 · Start a new term from the previous one (5 SP)
+* E10-S6 · Import gate counts and accessibility records (5 SP)
+* E10-S7 · Compare planned and observed peaks (3 SP)
+* E10-S8 · View campus rules (2 SP)
+
+Source: docs/backlog/features/05-history-and-continuity/epics/E10-history-and-term-carry-over/README.md",,E10 · History and term carry-over,In Progress,parkpermit,feature-history-and-continuity,E10,,,,
+122,121,Story,E10-S1 · Build history from finalized terms,"As the admin, finalizing a term records its permits and waitlist as history, with nothing to upload.
+
+h3. Acceptance criteria
+* Finalize creates one permit per placed applicant (lot, vehicle, bay type, term dates, status active) and a waitlist entry per waitlisted applicant, in the same transaction-like step and audit event.
+* Positions follow campus priority (group, then application id); the engine is not involved.
+* Re-finalizing is impossible (term is read-only), so history is created once.
+
+*UAT:* — · *Epic:* E10 · History and term carry-over
+Source: docs/backlog/features/05-history-and-continuity/epics/E10-history-and-term-carry-over/stories/E10-S1-build-history-from-finalized-terms/README.md",3,,In Progress,parkpermit,feature-history-and-continuity,E10,,,,
+123,122,Subtask,E10-S1-T1 · Generate permits on finalize,"Create `Permit` records from placed placements when the term is finalized, with term dates and a stable permit id.
+
+Story: E10-S1 · Build history from finalized terms",,,In Progress,parkpermit,feature-history-and-continuity,E10,,,,
+124,122,Subtask,E10-S1-T2 · Generate the waitlist on finalize,"Create `WaitlistEntry` records for waitlisted applicants, ordered by priority group then id, with the reason and requested lot.
+
+Story: E10-S1 · Build history from finalized terms",,,In Progress,parkpermit,feature-history-and-continuity,E10,,,,
+125,122,Subtask,E10-S1-T3 · Test history creation,"API tests: counts match the finalized allocation; seeded history is unaffected.
+
+Story: E10-S1 · Build history from finalized terms",,,In Progress,parkpermit,feature-history-and-continuity,E10,,,,
+126,121,Story,E10-S2 · Review past terms,"As the admin, I review every past term on a History page: results, permits, use and waitlist, read-only.
+
+h3. Acceptance criteria
+* One row per term: dates, status, applicants, share placed in a chosen lot, highest peak, accessibility honoured, permits and waitlist counts.
+* A term opens its permits (with days used and last seen), its waitlist and its audit log; nothing is editable.
+* Accessibility appears only as bay type; no names.
+
+*UAT:* all · *Epic:* E10 · History and term carry-over
+Source: docs/backlog/features/05-history-and-continuity/epics/E10-history-and-term-carry-over/stories/E10-S2-review-past-terms/README.md",5,,In Progress,parkpermit,feature-history-and-continuity,E10,uat-all,,,
+127,126,Subtask,E10-S2-T1 · Expose term history,"`GET /api/history/terms`, `GET /api/terms/:id/permits`, `GET /api/terms/:id/waitlist`.
+
+Story: E10-S2 · Review past terms",,,In Progress,parkpermit,feature-history-and-continuity,E10,,,,
+128,126,Subtask,E10-S2-T2 · Build the History pages,"History list and term history page with permits and waitlist tables, keyboard and screen-reader friendly.
+
+Story: E10-S2 · Review past terms",,,In Progress,parkpermit,feature-history-and-continuity,E10,,,,
+129,126,Subtask,E10-S2-T3 · Test the history views,"API and client tests for counts, read-only behaviour and privacy.
+
+Story: E10-S2 · Review past terms",,,In Progress,parkpermit,feature-history-and-continuity,E10,,,,
+130,121,Story,E10-S3 · See an applicant's history,"As the admin, I see one applicant's past terms when deciding a flagged case.
+
+h3. Acceptance criteria
+* Per term: what they applied for, the outcome and reason, the permit held with days used, and any waitlist position.
+* No accessibility details, medical data or names; shown to the admin only and never used by the engine.
+* Reachable from any applicant id in the app.
+
+*UAT:* 6 · *Epic:* E10 · History and term carry-over
+Source: docs/backlog/features/05-history-and-continuity/epics/E10-history-and-term-carry-over/stories/E10-S3-see-an-applicants-history/README.md",3,,In Progress,parkpermit,feature-history-and-continuity,E10,uat-6,,,
+131,130,Subtask,E10-S3-T1 · Expose applicant history,"`GET /api/applicants/:appId/history` across all terms.
+
+Story: E10-S3 · See an applicant's history",,,In Progress,parkpermit,feature-history-and-continuity,E10,,,,
+132,130,Subtask,E10-S3-T2 · Build the applicant history page,"Page linked from applicant tables and decision lists.
+
+Story: E10-S3 · See an applicant's history",,,In Progress,parkpermit,feature-history-and-continuity,E10,,,,
+133,130,Subtask,E10-S3-T3 · Test privacy and content,"Tests: no accessibility or name fields; every term listed.
+
+Story: E10-S3 · See an applicant's history",,,In Progress,parkpermit,feature-history-and-continuity,E10,,,,
+134,121,Story,E10-S4 · Manage lots in the app,"As the admin, I edit a term's lots in the app instead of uploading lots.csv every term.
+
+h3. Acceptance criteria
+* Lots page lists capacity per pool (total, accessible, visitor, reserved), general capacity and distances.
+* Edits use the same validation as the upload; accessible bays can never be negative or exceed the total.
+* Each edit is audited with before and after; editing after a run marks the proposal stale until it is re-run; finalized terms are read-only.
+* Upload accepts applications only when the term already has lots.
+
+*UAT:* 1 · *Epic:* E10 · History and term carry-over
+Source: docs/backlog/features/05-history-and-continuity/epics/E10-history-and-term-carry-over/stories/E10-S4-manage-lots-in-the-app/README.md",5,,In Progress,parkpermit,feature-history-and-continuity,E10,uat-1,,,
+135,134,Subtask,E10-S4-T1 · Edit lots through the API,"`GET /api/terms/:id/lots`, `PUT /api/terms/:id/lots/:lotId` with upload validation, audit and stale-proposal marker.
+
+Story: E10-S4 · Manage lots in the app",,,In Progress,parkpermit,feature-history-and-continuity,E10,,,,
+136,134,Subtask,E10-S4-T2 · Build the lots page,"Editable table with inline validation and a re-run prompt.
+
+Story: E10-S4 · Manage lots in the app",,,In Progress,parkpermit,feature-history-and-continuity,E10,,,,
+137,134,Subtask,E10-S4-T3 · Make lots.csv optional,"Upload with applications only reuses the term's lots.
+
+Story: E10-S4 · Manage lots in the app",,,In Progress,parkpermit,feature-history-and-continuity,E10,,,,
+138,121,Story,E10-S5 · Start a new term from the previous one,"As the admin, I start a term from the previous one so lots carry over and returning applicants, the old waitlist and stale permits are flagged.
+
+h3. Acceptance criteria
+* Creating a term from a previous one copies its lots; only applications need uploading.
+* A carry-over report lists returning applicants, previously waitlisted applicants (and whether they reapplied), active permits held by people now marked not on campus, and accessibility permits without a valid record.
+* The admin can cancel a stale permit with a note (audited). The report is advisory: it never changes placement or ranking.
+
+*UAT:* 6 · *Epic:* E10 · History and term carry-over
+Source: docs/backlog/features/05-history-and-continuity/epics/E10-history-and-term-carry-over/stories/E10-S5-start-a-new-term-from-the-previous-one/README.md",5,,In Progress,parkpermit,feature-history-and-continuity,E10,uat-6,,,
+139,138,Subtask,E10-S5-T1 · Copy lots from the previous term,"`POST /api/terms` with `fromTermId` copies lots and links the terms.
+
+Story: E10-S5 · Start a new term from the previous one",,,In Progress,parkpermit,feature-history-and-continuity,E10,,,,
+140,138,Subtask,E10-S5-T2 · Build the carry-over report,"`GET /api/terms/:id/carry-over` and a page showing each list with counts.
+
+Story: E10-S5 · Start a new term from the previous one",,,In Progress,parkpermit,feature-history-and-continuity,E10,,,,
+141,138,Subtask,E10-S5-T3 · Cancel stale permits,"`POST /api/permits/:permitId/cancel` with a note and audit event.
+
+Story: E10-S5 · Start a new term from the previous one",,,In Progress,parkpermit,feature-history-and-continuity,E10,,,,
+142,121,Story,E10-S6 · Import gate counts and accessibility records,"As the admin, gate counts and accessibility records arrive by import, and I can see when each source last updated.
+
+h3. Acceptance criteria
+* Admin CSV import for hourly gate counts (matched to the term by date) and for accessibility records.
+* A key-protected feed endpoint accepts gate counts from the counting system; disabled when no key is configured.
+* Accessibility imports keep only record id, holder, permit type, validity and issuer; any other column is dropped and reported.
+* A Data sources page lists each import run: source, time, rows stored, rows rejected.
+
+*UAT:* 4 · *Epic:* E10 · History and term carry-over
+Source: docs/backlog/features/05-history-and-continuity/epics/E10-history-and-term-carry-over/stories/E10-S6-import-gate-counts-and-accessibility-records/README.md",5,,In Progress,parkpermit,feature-history-and-continuity,E10,uat-4,,,
+143,142,Subtask,E10-S6-T1 · Import gate counts,"CSV import and key-protected feed, upserting readings and logging the run.
+
+Story: E10-S6 · Import gate counts and accessibility records",,,In Progress,parkpermit,feature-history-and-continuity,E10,,,,
+144,142,Subtask,E10-S6-T2 · Import accessibility records,"CSV import with a column allowlist; extra columns dropped and reported.
+
+Story: E10-S6 · Import gate counts and accessibility records",,,In Progress,parkpermit,feature-history-and-continuity,E10,,,,
+145,142,Subtask,E10-S6-T3 · Build the data sources page,"Last runs per source with counts and errors.
+
+Story: E10-S6 · Import gate counts and accessibility records",,,In Progress,parkpermit,feature-history-and-continuity,E10,,,,
+146,121,Story,E10-S7 · Compare planned and observed peaks,"As the admin, I compare each lot's planned peak per shift with what the gates observed.
+
+h3. Acceptance criteria
+* Per lot, vehicle and shift window: planned peak and general capacity from the allocation, and the observed peak from gate counts in those hours.
+* Observed counts are labelled as including visitors and contractors and compared with total bays, not general capacity.
+* Shown on the term history page; nothing feeds back into allocation.
+
+*UAT:* 3 · *Epic:* E10 · History and term carry-over
+Source: docs/backlog/features/05-history-and-continuity/epics/E10-history-and-term-carry-over/stories/E10-S7-compare-planned-and-observed-peaks/README.md",3,,In Progress,parkpermit,feature-history-and-continuity,E10,uat-3,,,
+147,146,Subtask,E10-S7-T1 · Compute planned vs observed,"`GET /api/terms/:id/planned-vs-observed` per lot, vehicle and window.
+
+Story: E10-S7 · Compare planned and observed peaks",,,In Progress,parkpermit,feature-history-and-continuity,E10,,,,
+148,146,Subtask,E10-S7-T2 · Show the comparison,"Table with text states (within, near, over), never colour alone.
+
+Story: E10-S7 · Compare planned and observed peaks",,,In Progress,parkpermit,feature-history-and-continuity,E10,,,,
+149,121,Story,E10-S8 · View campus rules,"As the admin, I see the campus rules the allocation uses, and which rules each term ran with.
+
+h3. Acceptance criteria
+* Read-only page: priority order and tie-breaks, shift windows, varies policy, oversell rule and risk threshold, capacity formula, accessibility rules, permit limits.
+* Each term shows whether its run used the current rules.
+
+*UAT:* — · *Epic:* E10 · History and term carry-over
+Source: docs/backlog/features/05-history-and-continuity/epics/E10-history-and-term-carry-over/stories/E10-S8-view-campus-rules/README.md",2,,In Progress,parkpermit,feature-history-and-continuity,E10,,,,
+150,149,Subtask,E10-S8-T1 · Expose the rules,"`GET /api/rules`: current rules, published campus rules document, per-term snapshot match.
+
+Story: E10-S8 · View campus rules",,,In Progress,parkpermit,feature-history-and-continuity,E10,,,,
+151,149,Subtask,E10-S8-T2 · Build the rules page,"Read-only rules page linked from the navigation.
+
+Story: E10-S8 · View campus rules",,,In Progress,parkpermit,feature-history-and-continuity,E10,,,,

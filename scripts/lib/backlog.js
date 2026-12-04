@@ -59,26 +59,36 @@ export const STATUS = {
   'E8-S2-T2': 'Done',
   'E8-S2-T3': 'In Progress',
   'E8-S3': 'In Progress',
-  'E8-S3-T1': 'In Progress',
-  'E8-S3-T2': 'In Progress',
+  'E8-S3-T1': 'Done',
+  'E8-S3-T2': 'Done',
   'E8-S3-T3': 'In Progress',
   'E8-S3-T4': 'To Do',
+  ...Object.fromEntries(
+    ['E10-S1', 'E10-S2', 'E10-S3', 'E10-S4', 'E10-S5', 'E10-S6', 'E10-S7', 'E10-S8'].map((id) => [
+      id,
+      'In Progress',
+    ]),
+  ),
 };
 
 /** One line on where each unfinished (or notable) story stands; shown in its GitHub issue. */
 export const NOTES = {
+  ...Object.fromEntries(
+    ['E10-S1', 'E10-S2', 'E10-S3', 'E10-S4', 'E10-S5', 'E10-S6', 'E10-S7', 'E10-S8'].map((id) => [
+      id,
+      'Being built on branch `feat/E10-history-and-carry-over`.',
+    ]),
+  ),
   'E6-S1':
     'Preview API and live before/after bars work. T3 remains: an automated check that the preview responds within 500 ms and stays correct under rapid changes.',
   'E7-S1':
-    'Complete in PR #47 (approve/unapprove, open-decision and override rules, timestamps, approval panel); waiting for review and merge.',
-  'E7-S2':
-    'Complete in PR #47 (explicit finalize with confirmation, read-only finalized terms, CSV export without names); waiting for review and merge.',
-  'E7-S3':
-    'Complete in PR #47 (upload, run, move, undo, decision, approve and finalize audited; audit log page); waiting for review and merge.',
+    'Complete; #47 merged into the #46 branch instead of main, so it lands on main through PR #50.',
+  'E7-S2': 'Complete; lands on main through PR #50 (#47 merged into the wrong base).',
+  'E7-S3': 'Complete; lands on main through PR #50 (#47 merged into the wrong base).',
   'E8-S2':
-    '`npm run uat` asserts UAT-1..7 in CI. T3 (documented acceptance run) is docs/VERIFICATION.md in PR #47.',
+    '`npm run uat` asserts UAT-1..7 in CI. T3 (documented acceptance run) is docs/VERIFICATION.md, landing through PR #50.',
   'E8-S3':
-    'Dataset and reusable kit in PR #46; database storage, seed command and past-occupancy view in PR #47. T4 runs `npm run seed:two-terms` against production after both merge.',
+    'Dataset and reusable kit merged (#46). Database storage and seed command land through PR #50; T4 runs `npm run seed:two-terms` against production after that.',
   'E9-S2':
     'Live on Azure App Service since 2026-12-04 (deploy and live smoke test green, release v0.2.0). AWS deploys are paused (`DEPLOY_TARGET=azure`): an organisation IP allowlist blocks `/api/*` on the AWS CloudFront site.',
 };
