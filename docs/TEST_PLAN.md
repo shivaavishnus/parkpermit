@@ -1,14 +1,14 @@
 # ParkPermit MVP test plan
 
 Status: draft v1
-Sources: [backlog](backlog/README.md) (26 stories, 86 SP), [PRD](PRD.md) §6, §8, §9, §10, [CLAUDE.md](../CLAUDE.md) non-negotiable rules.
+Sources: [backlog](backlog/README.md) (27 stories, 92 SP), [PRD](PRD.md) §6, §8, §9, §10, [CLAUDE.md](../CLAUDE.md) non-negotiable rules.
 Written for: the team (tech lead, developers, QA, product owner).
 
 ---
 
 ## 1. Scope
 
-**In scope:** all 26 stories in E1–E9, the seven UAT cases, the non-functional requirements in PRD §9, and the CI and deployment gates.
+**In scope:** all 27 stories in E1–E9, the seven UAT cases, the non-functional requirements in PRD §9, and the CI and deployment gates.
 
 **Out of scope:** real personal data (not permitted), penetration testing (security review only, per [SKILLS.md](SKILLS.md)), load beyond the 500-applicant target.
 
@@ -92,8 +92,9 @@ Case IDs are short names for the test to write. They become the test titles.
 | --- | ---: | --- | --- | --- | --- |
 | E8-S1 Generate synthetic UAT data | 3 | Data | Two runs with the same seed give identical output. About 180 applicants and 5 lots. At least one lot is oversubscribed in a vehicle and shift window. Rows for UAT-1..7 exist. Manifest check passes. No real names. | all | P1 |
 | E8-S2 Automate the seven UAT cases | 3 | UAT | One assertion per UAT case. A deliberately wrong expectation in a throwaway branch makes `npm run uat` exit non-zero. Pass/fail table is produced for the PR. | all | P0 |
+| E8-S3 Load two terms of history | 3 | Data, API | Same seed gives identical files and the committed files match a fresh generation. `check:two-terms` passes (keys, rules, known issues, UAT coverage). Seeding twice skips existing terms. The previous term's finalized placements equal its permits. Accessibility records have no medical fields. Past occupancy is labelled as including visitors and contractors. | all | P1 |
 | E9-S1 Gate changes with CI | 3 | Pipeline | A PR with a failing lint or test check cannot merge. Engine coverage below 90% fails the build. Branch protection requires the checks. | — | P0 |
-| E9-S2 Deploy main to AWS | 5 | Pipeline, smoke | Push to `main` deploys only after CI is green; branches and manual runs elsewhere are refused; health endpoint returns 200 and the sign-in page loads; a release with notes is published. | — | P1 |
+| E9-S2 Deploy main to the cloud | 5 | Pipeline, smoke | Push to `main` deploys only after CI is green; branches and manual runs elsewhere are refused; health endpoint returns 200 and the sign-in page loads; a release with notes is published. | — | P1 |
 
 ## 6. Cross-cutting tests
 

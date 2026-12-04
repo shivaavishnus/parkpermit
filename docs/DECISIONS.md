@@ -304,3 +304,18 @@ This is a log, not a design doc: a decision that changes a PRD/ARCHITECTURE rule
 
 **Verified:** `npm run check:two-terms` 45/45 (keys, references, enums, ranges, campus rules, issues, UAT-1..7 coverage, both terms upload and allocate); 25 script tests (kit units, determinism, committed-file staleness, no medical or contact data in CSVs); template runs deterministically.
 
+
+---
+
+## 2026-12-04 — Backlog brought up to date and synced to GitHub
+
+**Status:** done (branch `docs/backlog-current-state`)
+
+**Decided:**
+- The backlog tooling from the closed PR #3 (`backlog:jira`, `backlog:github`, `scripts/lib/backlog.js`) now ships with the repo.
+- Status reflects `main` plus open PRs: code complete in an open PR stays **In Progress** until it merges. A `NOTES` map gives each unfinished story a "Current state" line in its GitHub issue.
+- E9-S2 renamed "Deploy main to the cloud" (AWS or Azure, task T5 Azure target) and marked **Done**: live on Azure with a green deploy and live smoke test; AWS paused behind the organisation IP allowlist.
+- New story **E8-S3 · Load two terms of history** (3 SP; PRD, backlog, test plan): covers PRs #46 and #47 and the production seed (T4, To Do). Totals: 27 stories, 92 SP, 84 subtasks.
+- Remaining real gap: E6-S1-T3, an automated 500 ms preview responsiveness check.
+
+**Synced:** 36 GitHub issues updated, #48 created (E8-S3, linked under E8). Stories: 21 Done, 6 In Progress. Project board not synced: the token lacks the `project` scope.

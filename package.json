@@ -23,7 +23,9 @@
     "test:scripts": "vitest run --dir scripts",
     "build:azure": "node scripts/build-azure.js",
     "smoke:azure": "node scripts/smoke-azure.js",
-    "check:two-terms": "node scripts/validate-two-terms.js"
+    "check:two-terms": "node scripts/validate-two-terms.js",
+    "backlog:jira": "node scripts/export-jira-backlog.js",
+    "backlog:github": "node scripts/sync-github-backlog.js"
   },
   "devDependencies": {
     "@eslint/js": "^9.14.0",

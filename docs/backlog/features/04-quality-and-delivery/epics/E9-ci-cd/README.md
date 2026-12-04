@@ -5,4 +5,4 @@
 | Story | Story points | UAT |
 | --- | ---: | --- |
 | [E9-S1 · Gate changes with CI](stories/E9-S1-gate-changes-with-ci/README.md) | 3 | — |
-| [E9-S2 · Deploy main to AWS](stories/E9-S2-deploy-main-to-aws/README.md) | 5 | — |
+| [E9-S2 · Deploy main to the cloud](stories/E9-S2-deploy-main-to-the-cloud/README.md) | 5 | — |

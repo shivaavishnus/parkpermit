@@ -118,19 +118,20 @@ Story points use the Fibonacci scale (1, 2, 3, 5, 8, 13).
 | E7-S2 | As the admin, I finalize the term and export. | Finalize only when all 5 lots are approved; export CSV with applicant id, lot, bay type, shift, choice rank, status, reason; term becomes read-only. | 3 | — |
 | E7-S3 | As the admin, every change is audited. | Audit log lists upload, run, move, override, decision, approve and finalize events with time and before/after values. | 3 | — |
 
-### E8 — Synthetic data and UAT (6 SP)
+### E8 — Synthetic data and UAT (9 SP)
 | ID | Story | Acceptance criteria | SP | UAT |
 |---|---|---|---|---|
 | E8-S1 | As the team, we generate synthetic CSVs covering every UAT case. | Seeded generator produces ~180 applicants and 5 lots; at least one lot oversubscribed; named fixture rows for UAT-1..7 (see §8); no real names. | 3 | all |
 | E8-S2 | As the team, UAT is scripted and repeatable. | `check-uat` runs the engine on the fixture and asserts each UAT expectation; result table in the PR. | 3 | all |
+| E8-S3 | As the admin, I have two terms of synthetic history in the database. | Two seeded terms (applications with hours, lots, accessibility records without medical details, past permit use, hourly occupancy, previous waitlist, campus rules); known data issues present and checked; one command loads them through the app's services and the previous term's placements equal its permits; history is context only. | 3 | all |
 
 ### E9 — CI/CD (8 SP)
 | ID | Story | Acceptance criteria | SP | UAT |
 |---|---|---|---|---|
 | E9-S1 | As the team, every PR is linted, tested and built. | Workflow per [CICD.md](CICD.md); PR blocked on failure; engine coverage ≥ 90%. | 3 | — |
-| E9-S2 | As the team, every green push to `main` deploys to AWS with release notes, and nothing else can deploy. | Push to `main` deploys client (S3 + CloudFront) and API (API Gateway + Lambda) only after CI passes; no other branch, tag or manual run can deploy (workflow guard, `production` environment limited to `main`, OIDC role trusting only that environment); post-deploy smoke checks; every `main` push publishes a GitHub Release with generated notes, branch pushes get a preview; no long-lived AWS keys. | 5 | — |
+| E9-S2 | As the team, every green push to `main` deploys to the chosen cloud (AWS or Azure) with release notes, and nothing else can deploy. | Push to `main` deploys only after CI passes, to AWS (S3 + CloudFront, API Gateway + Lambda) or Azure (one App Service) per `DEPLOY_TARGET`; no other branch, tag or manual run can deploy (workflow guard, `production` environment limited to `main`, OIDC identity trusting only that environment); post-deploy smoke checks; every `main` push publishes a GitHub Release with generated notes, branch pushes get a preview; no long-lived cloud keys. | 5 | — |
 
-**Total: 89 SP.** For a 2-week sprint this needs about 3 developers at ~30 SP each. If capacity is lower, cut in this order: E6-S3 (undo), E4-S4 (copy reason), E7-S3 (full audit UI; keep the log, drop the screen), E9-S2-T4 (release notes).
+**Total: 92 SP.** For a 2-week sprint this needs about 3 developers at ~30 SP each. If capacity is lower, cut in this order: E6-S3 (undo), E4-S4 (copy reason), E7-S3 (full audit UI; keep the log, drop the screen), E9-S2-T4 (release notes).
 
 ## 8. UAT mapping
 | UAT | Scenario | Synthetic fixture | Expected result |
