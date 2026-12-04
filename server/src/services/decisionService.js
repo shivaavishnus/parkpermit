@@ -6,6 +6,8 @@ import { Allocation } from '../models/Allocation.js';
 import { AuditEvent } from '../models/AuditEvent.js';
 import { notFound } from '../errors.js';
 import { toEngineLot, toEngineApplicant } from './allocationService.js';
+import { assertEditable } from './auditService.js';
+import { clearApproval } from './moveService.js';
 
 export { DECISION_ACTIONS };
 
@@ -77,6 +79,7 @@ export async function listDecisions(term, { lot, flag } = {}) {
  * applicant on reinstate, and always writes an `AuditEvent` with the before/after placement.
  */
 export async function resolveOpenDecision(term, appId, { action, note }) {
+  assertEditable(term);
   const allocation = await Allocation.findOne({ termId: term._id });
   if (!allocation) throw notFound('No allocation has been run for this term yet.');
 
@@ -103,6 +106,9 @@ export async function resolveOpenDecision(term, appId, { action, note }) {
   allocation.placements = result.placements;
   allocation.occupancy = result.occupancy;
   allocation.summary = result.summary;
+  // A decision changes who sits in a lot, so it reopens that lot's approval like a move does.
+  clearApproval(allocation, before?.lotId);
+  clearApproval(allocation, result.placements.find((p) => p.appId === appId)?.lotId);
   allocation.version += 1;
   await allocation.save();
 

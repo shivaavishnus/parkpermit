@@ -3,6 +3,7 @@ import { Lot } from '../models/Lot.js';
 import { Applicant } from '../models/Applicant.js';
 import { Allocation } from '../models/Allocation.js';
 import { ApiError } from '../errors.js';
+import { assertEditable, recordEvent } from './auditService.js';
 
 /**
  * Validate and (if clean) persist one term's CSV upload.
@@ -11,6 +12,7 @@ import { ApiError } from '../errors.js';
  * and clears any existing allocation proposal (E2-S1-T2).
  */
 export async function ingestTermUpload({ term, applicationsCsv, lotsCsv, confirm }) {
+  assertEditable(term);
   const result = ingest({ applicationsCsv, lotsCsv });
   const report = {
     errors: result.errors,
@@ -40,6 +42,9 @@ export async function ingestTermUpload({ term, applicationsCsv, lotsCsv, confirm
   term.status = 'uploaded';
   term.uploadSummary = report.summary;
   await term.save();
+  await recordEvent(term, isReplacement ? 'upload:replace' : 'upload', {
+    after: { summary: report.summary, warnings: report.warnings.length },
+  });
 
   return report;
 }

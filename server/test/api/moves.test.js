@@ -156,7 +156,7 @@ describe('POST /api/terms/:termId/moves (E6-S2)', () => {
       .get(`/api/terms/${termId}/allocation`)
       .set('Cookie', cookie);
     expect(dashboard.body.version).toBe(version);
-    expect(await AuditEvent.countDocuments({ termId })).toBe(0);
+    expect(await AuditEvent.countDocuments({ termId, action: 'move' })).toBe(0);
   });
 
   it('blocks moving an excluded applicant without reinstating first', async () => {

@@ -224,6 +224,8 @@ export function normaliseApplications({ rows, headers }, lotIds, config = alloca
       vehicle,
       shift,
       shiftRaw: r.shift ?? '',
+      arrivalTime: String(r.arrival_time ?? '').trim(),
+      departureTime: String(r.departure_time ?? '').trim(),
       windows: [...config.shiftWindows[shift]],
       prefs,
       accessibility,

@@ -12,7 +12,8 @@
     "uat": "vitest run test/uat",
     "allocate": "node src/engine/cli.js",
     "seed:admin": "node --env-file-if-exists=../.env src/seed/seedAdmin.js",
-    "hash-password": "node src/seed/hashPassword.js"
+    "hash-password": "node src/seed/hashPassword.js",
+    "seed:two-terms": "node --env-file-if-exists=../.env src/seed/seedTwoTerms.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

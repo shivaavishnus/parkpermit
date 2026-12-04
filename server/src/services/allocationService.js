@@ -4,6 +4,8 @@ import { Lot } from '../models/Lot.js';
 import { Applicant } from '../models/Applicant.js';
 import { Allocation } from '../models/Allocation.js';
 import { notFound, ruleBlocked } from '../errors.js';
+import { recordEvent } from './auditService.js';
+import { pastOccupancyForLot } from './historyService.js';
 
 export const toEngineLot = (doc) => ({
   lotId: doc.lotId,
@@ -51,6 +53,8 @@ async function buildLotsDto(term, allocation) {
 async function toAllocationDto(term, allocation) {
   return {
     status: allocation.status,
+    termStatus: term.status,
+    finalizedAt: allocation.finalizedAt ?? null,
     runAt: allocation.runAt,
     version: allocation.version,
     summary: allocation.summary,
@@ -100,6 +104,7 @@ export async function runAllocation(term) {
 
   term.status = 'allocated';
   await term.save();
+  await recordEvent(term, 'run', { after: { summary, version: 1 } });
 
   return toAllocationDto(term, allocation);
 }
@@ -122,10 +127,11 @@ export async function getAllocation(term, { lot, flag, status } = {}) {
  * placements that sit in it, enriched with each applicant's type/shift/vehicle for display.
  */
 export async function getLotDetail(term, lotId) {
-  const [lot, allocation, applicants] = await Promise.all([
+  const [lot, allocation, applicants, pastOccupancy] = await Promise.all([
     Lot.findOne({ termId: term._id, lotId }).lean(),
     Allocation.findOne({ termId: term._id }).lean(),
     Applicant.find({ termId: term._id }).lean(),
+    pastOccupancyForLot(term, lotId),
   ]);
   if (!lot) throw notFound('Lot not found.');
 
@@ -140,6 +146,8 @@ export async function getLotDetail(term, lotId) {
         shift: applicant?.shift ?? null,
         vehicle: applicant?.vehicle ?? null,
         homeBlock: applicant?.homeBlock ?? null,
+        arrivalTime: applicant?.arrivalTime ?? '',
+        departureTime: applicant?.departureTime ?? '',
         prefs: applicant?.prefs ?? [],
         accessibility: applicant?.accessibility ?? false,
       };
@@ -152,7 +160,11 @@ export async function getLotDetail(term, lotId) {
       block: lot.block,
       car: lot.car,
       bike: lot.bike,
+      pastPeakCount: lot.pastPeakCount ?? null,
     },
+    termStatus: term.status,
+    version: allocation?.version ?? null,
+    pastOccupancy,
     occupancy: allocation?.occupancy?.[lotId] ?? null,
     approval: allocation?.approvals?.[lotId] ?? null,
     accessibility: allocation?.summary?.accessibility ?? null,
