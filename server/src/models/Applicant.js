@@ -9,6 +9,9 @@ const applicantSchema = new mongoose.Schema({
   vehicle: { type: String, required: true },
   shift: { type: String, required: true },
   shiftRaw: { type: String, default: '' },
+  /** Typical hours as given (`HH:MM` or `varies`); shown to the admin, never read by the engine. */
+  arrivalTime: { type: String, default: '' },
+  departureTime: { type: String, default: '' },
   windows: { type: [String], default: [] },
   prefs: { type: [String], default: [] },
   accessibility: { type: Boolean, default: false },

@@ -68,7 +68,7 @@ describe('TermDashboardPage (E4-S1)', () => {
 
     expect(await screen.findByRole('heading', { name: 'Library Lot' })).toBeInTheDocument();
     expect(screen.getByText(/Car permits: 12/)).toBeInTheDocument();
-    expect(screen.getByText('✓ Accessibility confirmed')).toBeInTheDocument();
+    expect(screen.getByText('Accessibility confirmed')).toBeInTheDocument();
     expect(screen.getByText('Not approved')).toBeInTheDocument();
     expect(screen.getByText('70%')).toBeInTheDocument(); // choice 1 KPI
     expect(screen.getByRole('link', { name: 'Library Lot' })).toHaveAttribute(

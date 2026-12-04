@@ -1,30 +1,127 @@
 name: ci
+
+# Every push to a branch runs CI (status checks for pull requests). main runs the same jobs
+# through deploy.yml (workflow_call), so a commit on main is never built twice.
 on:
-  pull_request:
   push:
-    branches: [main]
-concurrency: { group: 'ci-${{ github.ref }}', cancel-in-progress: true }
+    branches-ignore: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  NODE_VERSION: 22
+
 jobs:
   lint:
+    name: Lint
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20, cache: npm }
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
       - run: npm ci
       - run: npm run lint
-  test:
+
+  test-server:
+    name: Server tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20, cache: npm }
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - run: npm ci
-      - run: npm run test:engine -w server -- --coverage
-      - run: npm test -w server
-      - run: npm run uat
-      - run: npm run check:data
+      - name: Engine unit tests (coverage ≥ 90%)
+        run: npm run test:engine -w server -- --coverage
+      - name: Server and API tests
+        run: npm test -w server
+      - name: UAT-1..7
+        run: npm run uat
+      - name: Real-data guard
+        run: npm run check:data
+      - name: Two-term synthetic dataset (integrity, rules, issues, UAT coverage)
+        run: npm run check:two-terms
+      - name: Script tests (release notes)
+        run: npm run test:scripts
       - uses: actions/upload-artifact@v4
-        with: { name: coverage, path: server/coverage }
-# The client-test, build, docker and secret-scan jobs from docs/CICD.md land once
-# client/src and server/Dockerfile exist (implementation plan checkpoint 6 / E9).
+        if: always()
+        with: { name: coverage, path: server/coverage, retention-days: 7 }
+
+  test-client:
+    name: Client tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - run: npm ci
+      - run: npm test -w client
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ env.NODE_VERSION }}', cache: npm }
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: mongodb-binaries-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - run: npm ci
+      - name: Client bundle (API served from the same origin under /api)
+        run: npm run build -w client
+        env: { VITE_API_URL: /api }
+      - name: Lambda bundle
+        run: npm run build:lambda
+      - name: Smoke-test the Lambda bundle (API Gateway v2 events, UAT fixture)
+        run: npm run smoke:lambda
+      - name: Azure App Service package (API + client, one origin)
+        run: npm run build:azure
+      - name: Smoke-test the Azure package (node server.mjs, UAT fixture)
+        run: npm run smoke:azure
+      - uses: actions/upload-artifact@v4
+        with: { name: client-dist, path: client/dist, retention-days: 7 }
+      - uses: actions/upload-artifact@v4
+        with: { name: lambda-zip, path: build/lambda.zip, retention-days: 7 }
+      - uses: actions/upload-artifact@v4
+        with: { name: azure-zip, path: build/azure.zip, retention-days: 7 }
+
+  secret-scan:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  release-notes:
+    name: Release notes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: '${{ env.NODE_VERSION }}' }
+      - name: Notes for this push
+        run: |
+          if [ "${GITHUB_REF}" = "refs/heads/main" ]; then
+            node scripts/release-notes.js --preview --out notes.md
+          else
+            git fetch --no-tags origin main:refs/remotes/origin/main
+            node scripts/release-notes.js --preview --from origin/main --out notes.md
+          fi
+          cat notes.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with: { name: release-notes-preview, path: notes.md, retention-days: 30 }

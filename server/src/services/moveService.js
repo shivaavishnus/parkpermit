@@ -6,6 +6,7 @@ import { Allocation } from '../models/Allocation.js';
 import { AuditEvent } from '../models/AuditEvent.js';
 import { notFound, conflictVersion, ruleBlocked } from '../errors.js';
 import { toEngineLot, toEngineApplicant } from './allocationService.js';
+import { assertEditable } from './auditService.js';
 
 async function loadEngineState(term) {
   const [lots, applicants] = await Promise.all([
@@ -83,6 +84,7 @@ export async function commitMove(
   appId,
   { targetLotId, bayType, note, overrideReason, expectedVersion },
 ) {
+  assertEditable(term);
   const allocation = await Allocation.findOne({ termId: term._id });
   if (!allocation) throw notFound('No allocation has been run for this term yet.');
   if (allocation.version !== expectedVersion) {
@@ -118,6 +120,8 @@ export async function commitMove(
     before,
     after,
     note: after?.decision?.note ?? note,
+    overrideReason: overrideReason || null,
+    lotId: targetLotId,
     at: new Date(),
   });
 
@@ -131,6 +135,7 @@ export async function commitMove(
 
 /** E6-S3: restore the term's most recent not-yet-undone move and record a separate audit event. */
 export async function undoLastMove(term) {
+  assertEditable(term);
   const lastMove = await AuditEvent.findOne({
     termId: term._id,
     action: 'move',
@@ -156,6 +161,8 @@ export async function undoLastMove(term) {
   allocation.placements = result.placements;
   allocation.occupancy = result.occupancy;
   allocation.summary = result.summary;
+  clearApproval(allocation, beforeUndo?.lotId);
+  clearApproval(allocation, lastMove.before?.lotId);
   allocation.version += 1;
   await allocation.save();
 

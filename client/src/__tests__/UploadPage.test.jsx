@@ -89,7 +89,10 @@ describe('UploadPage (E2-S1-T3, E2-S2-T3)', () => {
 
     expect(screen.queryByRole('heading', { name: /Replace this term/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Validation report' })).not.toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const uploads = fetchMock.mock.calls.filter(
+      ([url, init]) => init?.method === 'POST' && String(url).includes('/upload'),
+    );
+    expect(uploads).toHaveLength(1);
   });
 
   it('replaces the data and shows the new report once confirmed', async () => {

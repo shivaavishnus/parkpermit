@@ -174,8 +174,8 @@ Reasons mention only the applicant's own lot, choice rank, priority group and sh
 | Method | Path | Purpose |
 |---|---|---|
 | POST | `/auth/login`, `/auth/logout`; GET `/auth/me` | Session |
-| POST / GET | `/terms`, `/terms/:termId` | Create or read a term |
-| POST | `/terms/:termId/upload` | multipart `applications`, `lots` → validation report |
+| POST / GET | `/terms`, `/terms/:termId` | Create a term (optionally `fromTermId`, `startsOn`, `endsOn`: copies lots), list saved terms, or read one |
+| POST | `/terms/:termId/upload` | multipart `applications` (+ `lots`, optional once the term has lots) → validation report |
 | POST | `/terms/:termId/allocation/run` | Run the engine → proposal |
 | GET | `/terms/:termId/allocation` | Summary + lots + placements (filters: `lot`, `flag`, `status`) |
 | GET | `/terms/:termId/lots/:lotId` | Lot detail with per-window occupancy |
@@ -186,7 +186,20 @@ Reasons mention only the applicant's own lot, choice rank, priority group and sh
 | POST | `/terms/:termId/lots/:lotId/approve` and `/unapprove` | Lot approval |
 | POST | `/terms/:termId/finalize` | Freeze the term |
 | GET | `/terms/:termId/export.csv` | Allocation export |
-| GET | `/terms/:termId/audit` | Audit events |
+| GET | `/terms/:termId/audit` | Audit events (newest first; `action` prefix filter) |
+| GET | `/history` | Stored history: per-term permits, usage, hourly readings, waitlist; accessibility record count; campus rules |
+| GET | `/history/terms` | One row per term: results and history counts (E10-S2) |
+| GET | `/history/applicants/:appId` | One applicant across terms; no name or accessibility fields (E10-S3) |
+| GET | `/terms/:termId/permits`, `/terms/:termId/waitlist` | A term's permits (with usage) and waitlist |
+| POST | `/terms/:termId/permits/:permitId/cancel` | Cancel a permit with a note (audited) |
+| GET / PUT | `/terms/:termId/lots`, `/terms/:termId/lots/:lotId` | Lots with general capacity; edit with upload validation, audited, marks a run stale (E10-S4) |
+| GET | `/terms/:termId/carry-over` | Returning applicants, previous waitlist, stale permits, accessibility permits without a valid record (E10-S5) |
+| GET | `/terms/:termId/planned-vs-observed` | Planned peak vs gate-count peak per lot, vehicle and window (E10-S7) |
+| GET / POST | `/imports`, `/imports/gate-counts`, `/imports/accessibility-records` | Import runs; admin CSV imports (E10-S6) |
+| POST | `/feeds/gate-counts` | Gate-counter feed, `X-Feed-Key` = `FEED_KEY` (off when unset); no session |
+| GET | `/rules` | Current rules, published campus rules, rules each term ran with (E10-S8) |
+
+All writes are refused with `RULE_BLOCKED` once a term is finalized. Approve needs no open decisions in the lot and, when a window is over 100% of general capacity, an `overrideReason`; finalize needs every lot approved and no open decisions. Upload, run, move, undo, decision, approve, unapprove and finalize each write an `AuditEvent`.
 
 Errors use `{ error: { code, message, details? } }`. Codes are `VALIDATION`, `UNAUTHORIZED`, `CONFLICT_VERSION`, `RULE_BLOCKED`, `NOT_FOUND`, `RATE_LIMITED` (login throttling), and `INTERNAL` (unexpected-error fallback).
 
@@ -199,9 +212,12 @@ Errors use `{ error: { code, message, details? } }`. Codes are `VALIDATION`, `UN
 ## 8. Deployment
 ```mermaid
 flowchart LR
-  GH[GitHub main] -->|Actions| CI[lint · test · build]
-  CI -->|static dist| Static[Static host<br/>client]
-  CI -->|Docker image| Node[Node host<br/>server]
-  Node --> Atlas[(MongoDB Atlas)]
+  GH[GitHub main only] -->|Actions: CI then deploy| AWS
+  subgraph AWS
+    CF[CloudFront] -->|/| S3[(S3: React build)]
+    CF -->|/api/*| APIGW[API Gateway HTTP API] --> L[Lambda: Express API]
+    L --> SM[Secrets Manager]
+  end
+  L --> Atlas[(MongoDB Atlas)]
 ```
-Hosting targets (for example Vercel or Netlify for the client and Render or Fly for the server) are placeholders. See [CICD.md](CICD.md).
+The client and API share one CloudFront domain, so the session cookie needs no CORS. The API rejects requests that bypass CloudFront. Only `main` deploys; each deploy publishes release notes. Infrastructure is CloudFormation in `infra/`; see [CICD.md](CICD.md).

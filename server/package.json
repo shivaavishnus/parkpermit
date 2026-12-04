@@ -12,7 +12,8 @@
     "uat": "vitest run test/uat",
     "allocate": "node src/engine/cli.js",
     "seed:admin": "node --env-file-if-exists=../.env src/seed/seedAdmin.js",
-    "hash-password": "node src/seed/hashPassword.js"
+    "hash-password": "node src/seed/hashPassword.js",
+    "seed:two-terms": "node --env-file-if-exists=../.env src/seed/seedTwoTerms.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -25,6 +26,7 @@
     "mongoose": "^8.8.1",
     "multer": "^1.4.5-lts.1",
     "papaparse": "^5.4.1",
+    "serverless-http": "^4.0.0",
     "zod": "^3.23.8"
   },
   "devDependencies": {

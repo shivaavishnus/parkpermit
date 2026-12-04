@@ -1,0 +1,54 @@
+{
+  "source": "Synthetic campus parking rules for ParkPermit (mirrors server/src/config/allocation.js).",
+  "term_length_months": 6,
+  "priority": {
+    "order": [
+      "staff",
+      "faculty",
+      "contractor",
+      "student"
+    ],
+    "accessibility_first": true,
+    "tie_breakers": [
+      "distance from lot to home block (shorter first)",
+      "application id"
+    ],
+    "allocation_rounds": "all first choices, then second, then third; then nearest lot with space (suggested, needs a decision)"
+  },
+  "shift_windows": {
+    "early": "05:00-13:00",
+    "afternoon": "13:00-21:00",
+    "night": "21:00-05:00"
+  },
+  "varies": "counted in all three windows (full day)",
+  "oversell": {
+    "rule": "general bays may be shared by non-overlapping shifts; expected peak per window must be <= 100% of general capacity",
+    "risk_threshold": 0.9,
+    "over_capacity_requires": "an administrator override reason"
+  },
+  "capacity": {
+    "general_capacity": "total - accessible - visitor - reserved, per lot and vehicle (lots.csv)",
+    "reserved_bays": "held for special staff (dean, VP), assigned outside this tool",
+    "visitor_bays": "not allocated to permit holders"
+  },
+  "accessibility": {
+    "bays": "accessibility permit holders only, one holder per bay",
+    "never": [
+      "shift-shared",
+      "oversold",
+      "reassigned to non-holders"
+    ],
+    "record_use": "only to choose an accessible bay; no medical details are held"
+  },
+  "permit_limits": {
+    "per_applicant_per_term": 1,
+    "vehicles_per_permit": 1,
+    "max_lot_choices": 3,
+    "inactive_applicants": "not allocated (no longer on campus)"
+  },
+  "waitlist": {
+    "kept_from_previous_term": true,
+    "use": "context for the administrator; it does not change the priority order"
+  },
+  "past_occupancy": "gate counts include visitors and contractors; context only, never used in capacity"
+}

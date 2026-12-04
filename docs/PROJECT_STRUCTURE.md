@@ -11,9 +11,8 @@ parkpermit/
 ├── .env.example
 ├── docker-compose.yml            # mongo:7 for local dev
 ├── .github/
-│   ├── workflows/ci.yml
-│   ├── workflows/deploy.yml
-│   └── pull_request_template.md
+│   ├── workflows/ci.yml          # every push except main; reused by deploy.yml
+│   └── workflows/deploy.yml      # main only: CI → AWS deploy → GitHub Release
 ├── .claude/
 │   └── skills/
 │       ├── generate-synthetic-data/SKILL.md
@@ -22,11 +21,28 @@ parkpermit/
 │       ├── ui-ux/SKILL.md
 │       ├── write-user-stories/SKILL.md
 │       ├── run-allocation/SKILL.md
-│       └── check-uat/SKILL.md
+│       ├── check-uat/SKILL.md
+│       ├── v0-to-vite/SKILL.md
+│       ├── design-system/SKILL.md
+│       ├── occupancy-dataviz/SKILL.md
+│       ├── motion-design/SKILL.md
+│       ├── 3d-campus-view/SKILL.md
+│       ├── e2e-a11y-testing/SKILL.md
+│       ├── frontend-performance/SKILL.md
+│       ├── ci-pipeline/SKILL.md
+│       ├── deploy-aws/SKILL.md
+│       └── release-notes/SKILL.md
+├── infra/
+│   ├── bootstrap.yml             # one-time AWS setup: OIDC, deploy + CFN roles, artifacts, secrets
+│   └── app.yml                   # app stack: S3 + CloudFront, API Gateway HTTP API + Lambda
 ├── scripts/
-│   ├── deploy.sh  smoke.sh
 │   ├── check-data-manifest.js    # real-data guard (npm run check:data)
-│   └── uat-coverage.js           # UAT coverage + oversubscription report
+│   ├── uat-coverage.js           # UAT coverage + oversubscription report
+│   ├── build-lambda.js           # esbuild bundle of the API for Lambda (npm run build:lambda)
+│   ├── smoke-lambda.js           # runs the bundle with API Gateway v2 events (npm run smoke:lambda)
+│   ├── release-notes.js          # notes from Conventional Commits (npm run release-notes)
+│   ├── lib/release-notes.js  __tests__/   # pure logic + tests (npm run test:scripts)
+│   └── setup-github.sh           # production environment (main only), branch protection
 │
 ├── client/                       # React + Vite
 │   ├── index.html  vite.config.js  package.json
@@ -45,9 +61,10 @@ parkpermit/
 │       └── __tests__/
 │
 ├── server/                       # Express API
-│   ├── Dockerfile  package.json  vitest.config.js
+│   ├── package.json  vitest.config.js
 │   └── src/
 │       ├── index.js  app.js      # app.js exports the express app for Supertest
+│       ├── lambda.js             # AWS Lambda entry (secrets, Mongo connection, API Gateway v2)
 │       ├── config/
 │       │   ├── env.js
 │       │   └── allocation.js     # shift windows, priority order, risk threshold
@@ -85,10 +102,11 @@ parkpermit/
 ├── data/                         # SYNTHETIC ONLY
 │   ├── generator/
 │   │   ├── generate.js           # seeded (default seed 42)
-│   │   └── scenarios.js          # UAT fixture rows
+│   │   ├── scenarios.js          # UAT fixture rows
+│   │   └── twoTerms.js           # two-term dataset (all brief data), uses synthetic-data-kit
 │   ├── fixtures/uat/
 │   │   ├── applications.csv  lots.csv  expected.json
-│   ├── samples/                  # larger generated sets for demos
+│   ├── samples/                  # term-seed42 (demo) and two-terms (Autumn 2026 + Spring 2027)
 │   └── MANIFEST.json             # hashes of generated files (real-data guard)
 │
 └── docs/

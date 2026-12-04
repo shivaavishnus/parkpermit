@@ -209,3 +209,152 @@ This is a log, not a design doc: a decision that changes a PRD/ARCHITECTURE rule
 **Open questions:** none.
 
 ---
+
+---
+
+## 2026-12-03 — UI design direction, v0 prompts and front-end skills
+
+**Status:** proposed (docs only; no client code changed)
+
+**Scope:** `docs/UI_DESIGN.md`, `docs/V0_PROMPTS.md`, `.claude/skills/{v0-to-vite,design-system,occupancy-dataviz,motion-design,3d-campus-view,e2e-a11y-testing,frontend-performance}`, `docs/SKILLS.md`, `docs/PROJECT_STRUCTURE.md`, `CLAUDE.md`.
+
+**Context:** the client (checkpoints 3b–6) is functionally complete through E6 but essentially unstyled. The team wants a polished UI generated with Vercel v0, plus skills for advanced front-end work, including a 3D view.
+
+**Decided (to confirm before implementation):**
+- Palette from the brief, adjusted for WCAG AA: brief teal `#14877f` (4.37:1) and coral `#e4572e` (3.68:1) fail text contrast on white, so text and buttons use `#0f6e67` and `#b8401c`; coral stays decorative. All ratios are recorded in UI_DESIGN §6.
+- Adopt Tailwind CSS + shadcn/ui (Radix) + lucide-react + framer-motion in `client/`, so v0 output ports with little rework. React 18 + Vite + React Router + TanStack Query stay.
+- The 3D campus view (three.js via `@react-three/fiber@8`/`drei@9`, the React 18 lines) is an optional, lazy-loaded enhancement that visualises shift sharing. It is never the only view: HTML overlay, table toggle and 2D fallback are required.
+- Keep existing component names and tests; restyle rather than replace.
+
+**Open questions:** confirm the Tailwind/shadcn adoption and whether the 3D campus view is in MVP scope or a stretch goal after E7.
+
+---
+
+## 2026-12-03 — UI redesign of the client
+
+**Status:** done (branch `feat/ui-redesign`)
+
+**Scope:** `client/src/{styles,lib,components,pages,api/terms.js,routes.jsx,App.jsx}`, `client/src/__tests__/*`, `docs/UI_DESIGN.md`, `docs/screenshots/`.
+
+**Context:** implements `docs/UI_DESIGN.md` across every built screen (E1–E6), replacing the unstyled client.
+
+**Decided:**
+- Plain CSS with design tokens instead of Tailwind/shadcn, and inline SVG icons instead of an icon package: no new dependencies, initial JS 84 kB gzipped. This supersedes the "adopt Tailwind + shadcn" proposal above for the hand-built UI; it is still the route if v0 output is ported.
+- A signed-in layout route (`AppLayout`) wraps every page except sign-in; pages stay testable on their own.
+- Per-window status tone uses `RISK_THRESHOLD = 0.9` in `client/src/lib/status.js`, mirroring server config for display only; pool and lot status come from the API's `risk`/`over` flags.
+- Campus view built as a 2D SVG map with an accessible lot list and table; WebGL 3D stays a stretch goal.
+- `useRunAllocation`/`useUploadTerm` now invalidate cached term data so the sidebar and pages refresh after a run.
+- Three test expectations changed deliberately: the accessibility badge no longer embeds "✓" in its text (icon is separate), and shift-meter labels now end with the status word (e.g. "…, near capacity").
+
+**Verified:** 45 client tests (14 new: status helpers, campus mapping and controls, app shell), 218 server tests, 12 UAT, lint and build pass. Full flow driven in Chrome (sign in → upload UAT CSVs → run → overview → lot → move preview → decisions → campus) in light and dark; screenshots in `docs/screenshots/`.
+
+**Open questions:** none new; E7 (approve, finalize, export, audit screen) is next.
+
+---
+
+## 2026-12-03 — E9 · CI/CD with AWS deployment from main, and release notes
+
+**Status:** built; first AWS deploy waits for the one-time AWS setup (docs/CICD.md §5)
+
+**Scope:** `.github/workflows/{ci,deploy}.yml`, `infra/{bootstrap,app}.yml`, `server/src/{lambda.js,middleware/originVerify.js,app.js,config/env.js}`, `client/src/api/client.js`, `scripts/{build-lambda,smoke-lambda,release-notes,setup-github.sh}`, `scripts/lib/release-notes.js`, skills `ci-pipeline`, `deploy-aws`, `release-notes`, docs.
+
+**Decided:**
+- **Only `main` deploys**, enforced three times: workflow trigger + guard job, GitHub environment `production` limited to `main` (configured), and an AWS OIDC role that trusts only that environment. This replaces the PRD's staging-on-main / production-on-tag flow; E9-S2 re-scoped and re-estimated 2 → 5 SP (total 86 → 89).
+- **AWS shape:** CloudFront (S3 site via OAC, SPA rewrite function) with `/api/*` to an API Gateway HTTP API and the Express app on Lambda (Node 22, arm64); MongoDB Atlas; Secrets Manager. One domain keeps the `SameSite=Strict` session cookie working without CORS. A CloudFront-only `X-Origin-Verify` header blocks direct API calls. CloudFormation (no extra tooling), linted with cfn-lint.
+- **Lambda bundle** with esbuild (already a Vite dependency), smoke-tested in CI with API Gateway v2 events against in-memory Mongo and the UAT fixture. That test found that serverless-http v4 leaves `Set-Cookie` in headers with an empty v2 `cookies` array, which would have broken sign-in on AWS; `lambda.js` now moves it explicitly.
+- **Release notes on every push:** preview in each branch run's summary; on `main`, a `vX.Y.Z` GitHub Release after a successful (or not-yet-configured) deploy. Generated from Conventional Commits; semver bump rules in `scripts/lib/release-notes.js`.
+- **Node 22** for CI, Lambda and `.nvmrc` (Node 20 reached end of life in April 2026).
+- Branch protection is scripted (`scripts/setup-github.sh protect`) but applied only after `ci.yml` is on `main`, so open PRs are not blocked by check names they cannot produce.
+
+**Verified locally:** lint; 226 server, 45 client (after the UI redesign merged), 14 script and 12 UAT tests; client build; Lambda bundle smoke test 10/10; cfn-lint clean on both templates; workflow YAML parses; history scanned for common secret patterns.
+
+**Verified on GitHub Actions:** all six CI jobs green on the PR branch, including gitleaks (no leaks) and the Lambda smoke test.
+
+**Not yet verified:** a real AWS deploy; it needs the one-time setup (`scripts/atlas-setup.sh`, `scripts/aws-setup.sh`), which the owner runs with their own credentials.
+
+---
+
+## 2026-12-04 — Azure as a deployment target
+
+**Status:** built; first Azure deploy waits for `az login` + `scripts/azure-setup.sh`
+
+**Context:** the AWS deployment (account 877969058937) works, but an organisation Cloud Custodian enforcer attaches an IP-allowlist CloudFront Function to `/api/*`, so the API answers 403 outside allowlisted networks and the pipeline's live smoke test cannot pass. AWS is kept as is (not removed); Azure added as an alternative target.
+
+**Decided:**
+- One Linux App Service (Node 22) serves the API and the React build from one origin (`serveClient` middleware, off unless `CLIENT_DIR` is set), bundled with esbuild (`npm run build:azure`), smoke-tested in CI (`npm run smoke:azure`).
+- `DEPLOY_TARGET` repository variable chooses the cloud; the release notes record which one deployed.
+- GitHub OIDC to a user-assigned managed identity with federated credentials for both subject formats (classic and immutable), Website Contributor on the web app only; basic-auth publishing and FTP disabled.
+- MongoDB Atlas reused with a separate `parkpermit-azure` database user; the connection string goes straight into App Service settings.
+- Login rate limiting keys on the client IP without its port, because App Service's front end includes the port in `X-Forwarded-For` (otherwise every request would get its own counter).
+
+---
+
+## 2026-12-04 — Two-term synthetic dataset and a portable synthetic-data kit
+
+**Status:** done (branch `feat/E8-S1-two-term-synthetic-data`)
+
+**Context:** the brief lists data "covering two terms": applications with arrival and departure times, lot list, accessibility records without medical details, past permit use and hourly occupancy, previous waitlist, campus rules. Only single-term applications and lots existed.
+
+**Decided:**
+- New dataset `data/samples/two-terms/` built by `data/generator/twoTerms.js` (seed 2026). Autumn 2026 is allocated by the **real engine**, and its permits, usage, hourly occupancy and waitlist derive from that result, so the previous term obeys the same rules as the app. Spring 2027 mixes returning applicants (some hours drift), still-waiting applicants, people who left campus (renewal rows marked not on campus, their permits still active) and new applicants.
+- Applications gain `arrival_time`/`departure_time`; ingest already ignores extra columns, so the files upload unchanged. Day workers spanning two windows are recorded as `varies` (PRD §10 Q2).
+- The brief's known issues are injected and asserted: "varies" hours (and messy spellings), same lot for every choice, permits held by people no longer on campus, occupancy counts including visitors and contractors.
+- Existing outputs are byte-identical (UAT fixture, `expected.json`, term-seed42); the real-data guard now covers 16 files.
+- Generic, dependency-free library and method as a portable skill, `synthetic-data-kit` (`lib/`: rng with forked streams, time, csv, integrity, manifest, names; plus a runnable template). The project generator and validator use it.
+
+**Verified:** `npm run check:two-terms` 45/45 (keys, references, enums, ranges, campus rules, issues, UAT-1..7 coverage, both terms upload and allocate); 25 script tests (kit units, determinism, committed-file staleness, no medical or contact data in CSVs); template runs deterministically.
+
+
+---
+
+## 2026-12-04 — Backlog brought up to date and synced to GitHub
+
+**Status:** done (branch `docs/backlog-current-state`)
+
+**Decided:**
+- The backlog tooling from the closed PR #3 (`backlog:jira`, `backlog:github`, `scripts/lib/backlog.js`) now ships with the repo.
+- Status reflects `main` plus open PRs: code complete in an open PR stays **In Progress** until it merges. A `NOTES` map gives each unfinished story a "Current state" line in its GitHub issue.
+- E9-S2 renamed "Deploy main to the cloud" (AWS or Azure, task T5 Azure target) and marked **Done**: live on Azure with a green deploy and live smoke test; AWS paused behind the organisation IP allowlist.
+- New story **E8-S3 · Load two terms of history** (3 SP; PRD, backlog, test plan): covers PRs #46 and #47 and the production seed (T4, To Do). Totals: 27 stories, 92 SP, 84 subtasks.
+- Remaining real gap: E6-S1-T3, an automated 500 ms preview responsiveness check.
+
+**Synced:** 36 GitHub issues updated, #48 created (E8-S3, linked under E8). Stories: 21 Done, 6 In Progress. Project board not synced: the token lacks the `project` scope.
+
+---
+
+## 2026-12-04 — Approve, finalize, export, audit (E7) and the two-term data in MongoDB
+
+**Status:** done. #47 squash-merged into the #46 branch after #46 had merged, so it reached `main` through a follow-up PR. Lesson: retarget a stacked PR to `main` before merging its base.
+
+**Context:** the admin asked that every save lands in the database and that the brief's two-term data be in it. Create, upload, run, decisions, moves and undo already persisted, but E7 (approve, finalize, export, audit log) did not exist, upload and run wrote no audit events, finalized terms were not read-only, there was no way to list saved terms, and the history files (permits, usage, hourly occupancy, waitlist, accessibility records, rules) existed only as CSV.
+
+**Decided:**
+- E7 per ARCHITECTURE §6: approve and unapprove a lot (blocked by open decisions in the lot; over 100% needs an override reason; accessible overselling has no override), finalize (every lot approved and no open decisions, only on an explicit call, then every write returns `RULE_BLOCKED`), CSV export after finalizing (no names, accessibility only as `bay_type`), and an audit log covering upload, run, move, undo, decision, approve and finalize, with an override reason when one is given.
+- Resolving a decision and undoing a move now reopen the affected lots' approval, like a move does.
+- History collections (`permits`, `permitusages`, `occupancyreadings`, `waitlistentries`, `accessibilityrecords`, `campusrules`) are context only; the engine never reads them. The lot page shows the previous term's hourly gate counts labelled "Includes visitors and contractors; context only".
+- `npm run seed:two-terms` loads the data through the real services. Autumn's decisions are replayed from its records and the term is finalized, and the result must equal `permits_issued.csv` (184 of 184). Spring is left as a proposal for the admin.
+- `terms.code` uses a partial unique index (string codes only). A sparse index still counted `null`, so a second admin-created term would have failed (caught by a test).
+
+**Verified:** server 256 tests (21 new), client 59 (6 new), UAT 12, scripts 25, `check:two-terms` 45/45, both bundle smoke tests, and an 18-step end-to-end check on a real server and MongoDB, reading every save back from the database. Evidence for the brief: `docs/VERIFICATION.md`.
+
+---
+
+## 2026-12-04 — E10 history and term carry-over
+
+**Status:** done (branch `feat/E10-history-and-carry-over`)
+
+**Context:** the admin wants history in the app, not a one-off upload. The demo history was only loadable by script.
+
+**Decided:**
+- History is produced by the app where possible. Finalize writes permits and the waitlist (E10-S1). A term can start from a previous one, copying its lots (E10-S5). Lots are edited in the app with the upload's validation, and an edit after a run marks the proposal stale (E10-S4).
+- Only data the app cannot produce is imported. Gate counts come by CSV or a key-protected feed (`FEED_KEY`, off when unset, constant-time comparison). Accessibility records come by CSV with a column allowlist: anything else, such as medical fields, is dropped and reported, never stored (E10-S6). Every run is logged for the Data sources page.
+- Admin views:
+  - History list and term history: permits with use, waitlist, planned vs observed (E10-S2, S7);
+  - applicant history with no name or accessibility fields (E10-S3);
+  - carry-over report with stale-permit cancellation (E10-S5);
+  - read-only campus rules with per-term snapshot match (E10-S8).
+- All of it is advisory context: the engine reads none of it, and the waitlist, past use and gate counts never change ranking or capacity.
+- Observed peaks are compared with total bays, not general capacity, because the counters include visitors and contractors.
+- The seed uses the same import service and checks that Autumn's finalize-generated permits (184) and waitlist (52) match the records before replacing them with the richer records.
+
+**Verified:** server 281 tests (25 new), client 69 (10 new), UAT 12, scripts 25, `check:two-terms` 45/45, both smoke tests, and a 12-step end-to-end run on a real server and MongoDB (close Spring → 184 permits; start Autumn 2027 from it; applications-only upload; carry-over; lot edit and stale flag; import; planned vs observed; applicant history; rules).
