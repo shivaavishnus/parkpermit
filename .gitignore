@@ -6,3 +6,6 @@ coverage/
 !.env.example
 *.real.csv
 .DS_Store
+
+# Local dev credentials for UI testing. Never commit.
+test-data.local.json
