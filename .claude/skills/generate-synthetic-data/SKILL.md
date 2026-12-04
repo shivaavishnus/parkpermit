@@ -48,6 +48,18 @@ It carries distances to each block and an optional `past_peak_count` (context on
 | `scripts/check-data-manifest.js` | Real-data guard (`npm run check:data`)                             |
 | `scripts/uat-coverage.js`        | Coverage and oversubscription report                               |
 
+## Datasets
+
+| Dataset                    | Folder                      | Built by                                                                                                                                                                                          |
+| -------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| UAT fixture                | `data/fixtures/uat/`        | `scenarios.js` (hand-designed; drives `npm run uat`)                                                                                                                                              |
+| Sample term                | `data/samples/term-seed42/` | `buildSample` in `generate.js`                                                                                                                                                                    |
+| Two terms (all brief data) | `data/samples/two-terms/`   | `twoTerms.js`: applications with hours, lots, accessibility records, permits/usage/hourly occupancy/waitlist for Autumn 2026 (from the real engine), Spring 2027 to allocate, `campus_rules.json` |
+
+Columns, distributions and injected issues: `docs/DATA_DICTIONARY.md`. The generic method and the
+shared library (`rng`, `time`, `csv`, `integrity`, `manifest`, `names`) are in the
+`synthetic-data-kit` skill; `twoTerms.js` and `scripts/validate-two-terms.js` use it.
+
 ## Workflows
 
 ### Regenerate the fixture and default sample
@@ -55,6 +67,7 @@ It carries distances to each block and an optional `past_peak_count` (context on
 ```bash
 npm run gen:data                         # writes data/fixtures/uat + data/samples/term-seed42
 node scripts/uat-coverage.js             # UAT table + demand vs capacity
+npm run check:two-terms                  # two-term set: integrity, rules, issues, UAT coverage, app upload
 npm run check:data                       # manifest matches
 git diff --stat data/                    # nothing should change unless the generator changed
 ```

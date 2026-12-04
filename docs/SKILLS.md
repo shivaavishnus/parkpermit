@@ -21,6 +21,7 @@ Each skill is a folder with a `SKILL.md` (YAML frontmatter `name` and `descripti
 | Skill | Use it when | Main guardrail |
 |---|---|---|
 | [`generate-synthetic-data`](../.claude/skills/generate-synthetic-data/SKILL.md) | A new sample, a fixture edge case or a coverage check is needed | Synthetic only; refuses real CSVs; asks before `expected.json` changes |
+| [`synthetic-data-kit`](../.claude/skills/synthetic-data-kit/SKILL.md) | Any project needing test, demo or seed data (portable: copy the folder) | Seeded and deterministic, deliberate edge cases, integrity checks, real-data guard; never derived from real people |
 | [`write-tests`](../.claude/skills/write-tests/SKILL.md) | Adding engine, ingest, UAT, API or client tests | Tests named after rules; engine coverage ≥ 90%; never edit `expected.json` |
 | [`review-code`](../.claude/skills/review-code/SKILL.md) | Before opening or merging a PR | Blocks on any breach of the CLAUDE.md non-negotiables (R1–R10) |
 | [`ui-ux`](../.claude/skills/ui-ux/SKILL.md) | Designing, building or auditing a screen, or writing UI copy | WCAG 2.1 AA; occupancy never by colour alone; no override UI for accessible bays |

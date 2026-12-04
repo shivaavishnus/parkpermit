@@ -48,6 +48,8 @@ jobs:
         run: npm run uat
       - name: Real-data guard
         run: npm run check:data
+      - name: Two-term synthetic dataset (integrity, rules, issues, UAT coverage)
+        run: npm run check:two-terms
       - name: Script tests (release notes)
         run: npm run test:scripts
       - uses: actions/upload-artifact@v4

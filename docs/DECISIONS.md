@@ -287,3 +287,20 @@ This is a log, not a design doc: a decision that changes a PRD/ARCHITECTURE rule
 - MongoDB Atlas reused with a separate `parkpermit-azure` database user; the connection string goes straight into App Service settings.
 - Login rate limiting keys on the client IP without its port, because App Service's front end includes the port in `X-Forwarded-For` (otherwise every request would get its own counter).
 
+---
+
+## 2026-12-04 — Two-term synthetic dataset and a portable synthetic-data kit
+
+**Status:** done (branch `feat/E8-S1-two-term-synthetic-data`)
+
+**Context:** the brief lists data "covering two terms": applications with arrival and departure times, lot list, accessibility records without medical details, past permit use and hourly occupancy, previous waitlist, campus rules. Only single-term applications and lots existed.
+
+**Decided:**
+- New dataset `data/samples/two-terms/` built by `data/generator/twoTerms.js` (seed 2026). Autumn 2026 is allocated by the **real engine**, and its permits, usage, hourly occupancy and waitlist derive from that result, so the previous term obeys the same rules as the app. Spring 2027 mixes returning applicants (some hours drift), still-waiting applicants, people who left campus (renewal rows marked not on campus, their permits still active) and new applicants.
+- Applications gain `arrival_time`/`departure_time`; ingest already ignores extra columns, so the files upload unchanged. Day workers spanning two windows are recorded as `varies` (PRD §10 Q2).
+- The brief's known issues are injected and asserted: "varies" hours (and messy spellings), same lot for every choice, permits held by people no longer on campus, occupancy counts including visitors and contractors.
+- Existing outputs are byte-identical (UAT fixture, `expected.json`, term-seed42); the real-data guard now covers 16 files.
+- Generic, dependency-free library and method as a portable skill, `synthetic-data-kit` (`lib/`: rng with forked streams, time, csv, integrity, manifest, names; plus a runnable template). The project generator and validator use it.
+
+**Verified:** `npm run check:two-terms` 45/45 (keys, references, enums, ranges, campus rules, issues, UAT-1..7 coverage, both terms upload and allocate); 25 script tests (kit units, determinism, committed-file staleness, no medical or contact data in CSVs); template runs deterministically.
+

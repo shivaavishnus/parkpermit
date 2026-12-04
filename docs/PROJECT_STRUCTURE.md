@@ -102,10 +102,11 @@ parkpermit/
 ├── data/                         # SYNTHETIC ONLY
 │   ├── generator/
 │   │   ├── generate.js           # seeded (default seed 42)
-│   │   └── scenarios.js          # UAT fixture rows
+│   │   ├── scenarios.js          # UAT fixture rows
+│   │   └── twoTerms.js           # two-term dataset (all brief data), uses synthetic-data-kit
 │   ├── fixtures/uat/
 │   │   ├── applications.csv  lots.csv  expected.json
-│   ├── samples/                  # larger generated sets for demos
+│   ├── samples/                  # term-seed42 (demo) and two-terms (Autumn 2026 + Spring 2027)
 │   └── MANIFEST.json             # hashes of generated files (real-data guard)
 │
 └── docs/

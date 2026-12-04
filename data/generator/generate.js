@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { buildLots, BLOCKS } from './lots.js';
 import { nameFor } from './names.js';
 import { buildUatFixture } from './scenarios.js';
+import { buildTwoTerms } from './twoTerms.js';
 
 const DATA_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -162,6 +163,19 @@ function main(argv) {
     }),
   );
   console.log(`Sample: ${size} applicants (seed ${seed}) -> ${relative(process.cwd(), sampleDir)}`);
+
+  if (!out) {
+    const twoTermsDir = join(DATA_DIR, 'samples/two-terms');
+    for (const [rel, content] of Object.entries(buildTwoTerms())) {
+      const path = join(twoTermsDir, rel);
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, content);
+      written.push(path);
+    }
+    console.log(
+      'Two-term dataset (Autumn 2026 allocated, Spring 2027 to allocate) -> data/samples/two-terms',
+    );
+  }
   updateManifest(written.filter((p) => p.startsWith(DATA_DIR)));
 }
 
